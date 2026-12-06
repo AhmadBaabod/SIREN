@@ -183,12 +183,12 @@ METR-LA has no ambulance data, so the app must state clearly that placing the am
 
 ## Limitations and future work
 
-The results are strong but rest on one training run each, on one city's 2012 highway data.
+The results are strong but rest on one training run each, on freeway data from two cities.
 
 **Limitations**
 
 - **One run per model.** The MTGNN paper averages 10 runs; differences of a few hundredths of a mph between models are within run-to-run noise.
-- **One dataset.** METR-LA covers Los Angeles highways only. City roads with traffic lights behave differently.
+- **Freeway data only.** METR-LA and PEMS-BAY both come from loop detectors on freeways, in Los Angeles and the Bay Area, with no traffic lights. City roads stop and start with every signal cycle and behave differently, so these results do not show how the models would do at an intersection.
 - **LSTM training was capped** at 30 epochs while validation error was still falling slightly, so its score may be a little pessimistic.
 - **Small test-time randomness in MTGNN.** Its graph learner adds tiny random noise when picking each sensor's top 20 links, as in the original code, so repeated test runs can differ in the last decimal.
 
