@@ -1,0 +1,13 @@
+rule,case,missed,time_to_alert_s,false_alarms_per_min
+either,1_seen_and_heard,False,3.0,0.0
+either,2_heard_hidden,False,3.2,0.0
+either,3_normal_traffic,False,,0.0
+either,4_white_van,False,0.2,4.054054054054054
+both,1_seen_and_heard,True,,0.0
+both,2_heard_hidden,True,,0.0
+both,3_normal_traffic,False,,0.0
+both,4_white_van,False,,0.0
+smart,1_seen_and_heard,False,3.8,0.0
+smart,2_heard_hidden,False,3.8,0.0
+smart,3_normal_traffic,False,,0.0
+smart,4_white_van,False,,0.0

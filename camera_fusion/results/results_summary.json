@@ -1,0 +1,146 @@
+{
+  "class_name": "emergency vehicle",
+  "epochs_trained": 31,
+  "camera": {
+    "Noor et al. 2024 (different images)": {
+      "Precision": 0.976,
+      "Recall": 0.958,
+      "F1": 0.967,
+      "mAP@0.5": NaN
+    },
+    "Ours \u00b7 Roboflow v4 test": {
+      "Precision": 0.966,
+      "Recall": 0.816,
+      "F1": 0.885,
+      "mAP@0.5": 0.889
+    },
+    "Ours \u00b7 Bahrain fair (ambulance + fire truck)": {
+      "Precision": 0.594,
+      "Recall": 0.351,
+      "F1": 0.441,
+      "mAP@0.5": 0.38
+    },
+    "Ours \u00b7 Bahrain strict (ambulance only)": {
+      "Precision": 0.336,
+      "Recall": 0.345,
+      "F1": 0.341,
+      "mAP@0.5": 0.246
+    }
+  },
+  "bahrain_false_detections_per_image": {
+    "fair": 0.017313432835820895,
+    "strict": 0.06985074626865671
+  },
+  "lookalike_false_alarm_rate": 0.020618556701030927,
+  "cpu_fps_onnx": 17.668922664394255,
+  "cpu_cores": 2,
+  "siren_model": {
+    "clean fold 5": {
+      "accuracy": 0.92,
+      "precision": 0.184,
+      "recall": 0.875,
+      "F1": 0.304
+    },
+    "noisy fold 5 (mixed, balanced)": {
+      "accuracy": 0.888,
+      "precision": 0.928,
+      "recall": 0.84,
+      "F1": 0.882
+    }
+  },
+  "fusion": {
+    "table": [
+      {
+        "rule": "either",
+        "case": "1_seen_and_heard",
+        "missed": false,
+        "time_to_alert_s": 3.0,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "either",
+        "case": "2_heard_hidden",
+        "missed": false,
+        "time_to_alert_s": 3.2,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "either",
+        "case": "3_normal_traffic",
+        "missed": false,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "either",
+        "case": "4_white_van",
+        "missed": false,
+        "time_to_alert_s": 0.2,
+        "false_alarms_per_min": 4.054054054054054
+      },
+      {
+        "rule": "both",
+        "case": "1_seen_and_heard",
+        "missed": true,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "both",
+        "case": "2_heard_hidden",
+        "missed": true,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "both",
+        "case": "3_normal_traffic",
+        "missed": false,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "both",
+        "case": "4_white_van",
+        "missed": false,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "smart",
+        "case": "1_seen_and_heard",
+        "missed": false,
+        "time_to_alert_s": 3.8,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "smart",
+        "case": "2_heard_hidden",
+        "missed": false,
+        "time_to_alert_s": 3.8,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "smart",
+        "case": "3_normal_traffic",
+        "missed": false,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      },
+      {
+        "rule": "smart",
+        "case": "4_white_van",
+        "missed": false,
+        "time_to_alert_s": null,
+        "false_alarms_per_min": 0.0
+      }
+    ],
+    "best_rule": "smart"
+  },
+  "alert_events": {
+    "1_seen_and_heard": 3,
+    "2_heard_hidden": 2,
+    "3_normal_traffic": 0,
+    "4_white_van": 0
+  }
+}
