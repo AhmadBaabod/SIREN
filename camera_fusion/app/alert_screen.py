@@ -4,7 +4,7 @@ import numpy as np, pandas as pd, cv2, streamlit as st
 PART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # camera_fusion/
 REPO = os.path.dirname(PART)
 sys.path.append(PART)
-from detector.camera import detect_frame, fuse, AlertSmoother, TrafficLight, make_alert_event, BEST_RULE
+from detector.camera import detect_boxes, draw_boxes, fuse, AlertSmoother, TrafficLight, make_alert_event, BEST_RULE
 
 
 def load_siren_model():
@@ -30,13 +30,11 @@ rule = st.sidebar.selectbox("Fusion rule", rules, index=rules.index(BEST_RULE))
 st.sidebar.caption(f"Siren model: {SIREN_MODEL}")
 video = st.file_uploader("Junction video with sound", type=["mp4", "mov", "avi"])
 
-@st.cache_resource
-def load_drawer():
-    from ultralytics import YOLO
-    return YOLO(os.path.join(os.path.dirname(__file__), "..", "models", "emergency_yolov8n.onnx"), task="detect")
 
-if video is not None and st.button("▶ Play"):
-    path = os.path.join(tempfile.mkdtemp(), video.name); open(path, "wb").write(video.read())
+
+def play(path):
+    with open(path, "wb") as f:
+        f.write(video.read())
     wav = path + ".wav"
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
@@ -54,22 +52,29 @@ if video is not None and st.button("▶ Play"):
     cam_bar, siren_bar, alert_box, light_box = right.empty(), right.empty(), right.empty(), right.empty()
     log_box = st.empty()
     cap = cv2.VideoCapture(path); fps = cap.get(cv2.CAP_PROP_FPS) or 25
-    sm, tl, events, i, prev, drawer = AlertSmoother(), TrafficLight(), [], 0, False, load_drawer()
-    while True:
-        ok, frame = cap.read()
-        if not ok:
-            break
-        if i % STEP == 0:
-            t = i / fps; cam = detect_frame(frame); end = int(t * SR)
-            siren = score_audio(audio[max(0, end - WIN):end])
-            alert = sm.update(fuse(cam, siren, rule)); light = tl.update(alert, t)
-            frame_box.image(drawer.predict(frame, imgsz=416, conf=0.25, verbose=False)[0].plot()[:, :, ::-1], channels="RGB")
-            cam_bar.progress(min(cam, 1.0), text=f"Camera {cam:.2f}"); siren_bar.progress(min(siren, 1.0), text=f"Siren {siren:.2f}")
-            alert_box.error(f"🚑 EMERGENCY VEHICLE ALERT at {t:.1f} s") if alert else alert_box.success("No emergency")
-            light_box.markdown(f"### Traffic light: {'🟢' if light == 'green' else '🔴'} ({tl.state})")
-            if alert and not prev:
-                events.append(make_alert_event(t, cam, siren, True, rule)); log_box.dataframe(pd.DataFrame(events))
-            prev = alert
-        i += 1
-    cap.release()
+    sm, tl, events, i, prev = AlertSmoother(), TrafficLight(), [], 0, False
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            if i % STEP == 0:
+                t = i / fps; cam, boxes = detect_boxes(frame); end = int(t * SR)
+                siren = score_audio(audio[max(0, end - WIN):end])
+                alert = sm.update(fuse(cam, siren, rule)); light = tl.update(alert, t)
+                frame_box.image(draw_boxes(frame, boxes)[:, :, ::-1], channels="RGB")
+                cam_bar.progress(min(cam, 1.0), text=f"Camera {cam:.2f}"); siren_bar.progress(min(siren, 1.0), text=f"Siren {siren:.2f}")
+                alert_box.error(f"🚑 EMERGENCY VEHICLE ALERT at {t:.1f} s") if alert else alert_box.success("No emergency")
+                light_box.markdown(f"### Traffic light: {'🟢' if light == 'green' else '🔴'} ({tl.state})")
+                if alert and not prev:
+                    events.append(make_alert_event(t, cam, siren, True, rule)); log_box.dataframe(pd.DataFrame(events))
+                prev = alert
+            i += 1
+    finally:
+        cap.release()          # release the file so the temp folder can be deleted (Windows)
     st.download_button("Download alert log (CSV)", pd.DataFrame(events).to_csv(index=False), "alerts.csv")
+
+
+if video is not None and st.button("▶ Play"):
+    with tempfile.TemporaryDirectory() as tmp:          # the uploaded copy and its .wav are deleted after playback
+        play(os.path.join(tmp, os.path.basename(video.name)))

@@ -2,7 +2,7 @@
 
 Datasets are not stored in git. Each notebook downloads what it needs into `data/raw/`.
 
-## METR-LA (Student 2 · Traffic Predictor)
+## METR-LA (Student 3 · Traffic Predictor)
 
 Downloaded by `traffic_predictor/traffic_predictor.ipynb` (part A).
 

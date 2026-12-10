@@ -1,4 +1,4 @@
-# Traffic Predictor (Student 2)
+# Traffic Predictor (Student 3)
 
 Predicts traffic speed on the METR-LA road network 5, 15 and 30 minutes ahead.
 Models: an LSTM baseline that uses each sensor's own history, the brief's GCN + GRU graph model (T-GCN),

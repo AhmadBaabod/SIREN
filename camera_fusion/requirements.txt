@@ -1,8 +1,11 @@
-ultralytics
-onnxruntime
-opencv-python-headless
-streamlit
-librosa
-scipy
-pandas
-torch
+# Alert screen + detector modules. Versions tested together on CPU, Python 3.11 (2026-12-10).
+# The notebook installs its own packages (incl. ultralytics) on Colab.
+# Also needs ffmpeg on the PATH to read the video's sound.
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+streamlit==1.68.0
+librosa==0.11.0
+scipy==1.17.1
+pandas==3.1.2
+numpy==2.4.6
+torch==2.15.0

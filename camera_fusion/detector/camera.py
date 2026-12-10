@@ -25,9 +25,37 @@ def preprocess(frame_bgr):
     return (np.ascontiguousarray(img.transpose(2, 0, 1), dtype=np.float32) / 255.0)[None]
 
 
+def detect_boxes(frame, conf=0.25, iou=0.7):
+    # One model run → (highest emergency-vehicle score, boxes kept after NMS as (x1, y1, x2, y2, score) in frame pixels).
+    # The score is the same number detect_frame returns, so the drawn boxes always match the Camera bar.
+    out = SESSION.run(None, {INPUT_NAME: preprocess(frame)})[0][0]  # (5, 3549): cx, cy, w, h, score (letterbox pixels)
+    scores = out[4:, :].max(axis=0)
+    best = float(scores.max())
+    keep = scores >= conf
+    if not keep.any():
+        return best, []
+    h, w = frame.shape[:2]; s = IMG_SIZE / max(h, w)
+    top, left = (IMG_SIZE - int(round(h * s))) // 2, (IMG_SIZE - int(round(w * s))) // 2
+    cx, cy, bw, bh = out[:4, keep]; sc = scores[keep]
+    x1 = np.clip((cx - bw / 2 - left) / s, 0, w); y1 = np.clip((cy - bh / 2 - top) / s, 0, h)
+    x2 = np.clip((cx + bw / 2 - left) / s, 0, w); y2 = np.clip((cy + bh / 2 - top) / s, 0, h)
+    rects = [[float(a), float(b), float(c - a), float(d - b)] for a, b, c, d in zip(x1, y1, x2, y2)]
+    idx = np.array(cv2.dnn.NMSBoxes(rects, sc.astype(float).tolist(), conf, iou)).reshape(-1)
+    return best, [(float(x1[k]), float(y1[k]), float(x2[k]), float(y2[k]), float(sc[k])) for k in idx]
+
+
 def detect_frame(frame):
-    out = SESSION.run(None, {INPUT_NAME: preprocess(frame)})[0]      # (1, 5, 3549)
-    return float(out[0, 4:, :].max())                                # highest emergency-vehicle score
+    return detect_boxes(frame)[0]                                    # highest emergency-vehicle score
+
+
+def draw_boxes(frame, boxes):
+    img = frame.copy()
+    for x1, y1, x2, y2, score in boxes:
+        p1, p2 = (int(x1), int(y1)), (int(x2), int(y2))
+        cv2.rectangle(img, p1, p2, (74, 161, 230), 3)
+        cv2.putText(img, f"emergency vehicle {score:.2f}", (p1[0], max(p1[1] - 8, 16)), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
+                    (74, 161, 230), 2, cv2.LINE_AA)
+    return img
 
 
 def fuse(video_conf, audio_conf, rule="smart"):

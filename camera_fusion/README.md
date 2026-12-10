@@ -12,7 +12,7 @@ camera_fusion/
                              1 setup · 2 data · 3 YOLOv8n training · 4 testing · 5 ONNX + CPU speed
                              6 stand-in siren model · 7 fusion rules · 8 the 4 demo cases · 9 traffic light + videos
                              10 hand-over files + results summary
-  detector/camera.py       detect_frame(), fuse(), AlertSmoother ("2 of the last 3"), TrafficLight, make_alert_event()
+  detector/camera.py       detect_frame(), detect_boxes() + draw_boxes() (score and boxes from one model run), fuse(), AlertSmoother ("2 of the last 3"), TrafficLight, make_alert_event()
   detector/audio_siren_esc50.py   stand-in score_audio(window) until Student 1's siren model is merged
   app/alert_screen.py      Streamlit live alert screen (video + boxes, two confidence bars, alert, traffic light, log)
   models/                  emergency_yolov8n.pt / .onnx (camera), siren_cnn_esc50.pt (stand-in siren model)

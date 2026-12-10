@@ -25,7 +25,7 @@ python -m pytest tests -q        # 221 tests (1 GPU test skipped without a GPU)
 ```
 
 ## Relation to `traffic_predictor/`
-The models were trained by Student 2 in [`../traffic_predictor/`](../traffic_predictor/). `models/` holds byte-identical copies of the four
+The models were trained by Student 3 in [`../traffic_predictor/`](../traffic_predictor/). `models/` holds byte-identical copies of the four
 best-weight files (`lstm.pt`, `tgcn.pt`, `tgcn_v2.pt`, `mtgnn.pt`), so this folder runs on its own; nothing is retrained here.
 `src/models.py` is the notebook's architecture code, and a test checks it still matches `../traffic_predictor/traffic_predictor.ipynb`.
 Nothing in `traffic_predictor/` is changed by this folder.

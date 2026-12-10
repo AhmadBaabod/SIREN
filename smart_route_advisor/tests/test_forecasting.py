@@ -257,7 +257,7 @@ def test_unknown_model_name_is_rejected():
 
 
 NOTEBOOK = next((p for p in (ROOT / "traffic_predictor.ipynb", ROOT.parent / "traffic_predictor" / "traffic_predictor.ipynb")
-                 if p.is_file()), ROOT / "traffic_predictor.ipynb")   # Student 2's notebook, read only
+                 if p.is_file()), ROOT / "traffic_predictor.ipynb")   # Student 3's notebook, read only
 
 
 @pytest.mark.skipif(not NOTEBOOK.is_file(), reason="notebook not present")
