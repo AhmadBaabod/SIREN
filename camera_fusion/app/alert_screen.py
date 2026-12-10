@@ -1,18 +1,33 @@
 # SIREN · Live alert screen (Student 2). Run: streamlit run app/alert_screen.py
-import os, sys, tempfile, subprocess
+import os, sys, shutil, tempfile, subprocess, importlib.util
 import numpy as np, pandas as pd, cv2, streamlit as st
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # camera_fusion/
+REPO = os.path.dirname(PART)
+sys.path.append(PART)
 from detector.camera import detect_frame, fuse, AlertSmoother, TrafficLight, make_alert_event, BEST_RULE
-try:
-    from detector.audio import score_audio                 # Student 1's model, when merged
-except ImportError:
-    from detector.audio_siren_esc50 import score_audio     # Student 2's stand-in
+
+
+def load_siren_model():
+    # Student 1's siren model, when merged. It may sit in its own top-level part folder (repo layout rule)
+    # or inside this part; load it by file path, because the name `detector` already means camera_fusion/detector.
+    for path in (os.path.join(REPO, "detector", "audio.py"), os.path.join(PART, "detector", "audio.py")):
+        if os.path.exists(path):
+            spec = importlib.util.spec_from_file_location("student1_siren_audio", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module.score_audio, "Student 1 siren model (" + os.path.relpath(path, REPO).replace(os.sep, "/") + ")"
+    from detector.audio_siren_esc50 import score_audio      # stand-in until Student 1's model is merged
+    return score_audio, "Stand-in siren model (ESC-50 CNN)"
+
+
+score_audio, SIREN_MODEL = load_siren_model()
 SR, STEP, WIN = 22050, 3, 22050 * 3
 
 st.set_page_config(page_title="SIREN · Live alert", layout="wide")
 st.warning("⚠️ Simulated scenario: demo videos, not a live junction camera.")
 rules = ["either", "both", "smart"]
 rule = st.sidebar.selectbox("Fusion rule", rules, index=rules.index(BEST_RULE))
+st.sidebar.caption(f"Siren model: {SIREN_MODEL}")
 video = st.file_uploader("Junction video with sound", type=["mp4", "mov", "avi"])
 
 @st.cache_resource
@@ -23,7 +38,16 @@ def load_drawer():
 if video is not None and st.button("▶ Play"):
     path = os.path.join(tempfile.mkdtemp(), video.name); open(path, "wb").write(video.read())
     wav = path + ".wav"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR), wav])
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        st.warning("ffmpeg is not installed, so the sound can't be read: the siren score stays 0 and only the camera counts. "
+                   "Install ffmpeg (https://ffmpeg.org/download.html) and restart the app.")
+    else:
+        done = subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR), wav],
+                              capture_output=True, text=True)
+        if done.returncode != 0:
+            st.warning("Couldn't read this video's sound (no audio track?), so the siren score stays 0. "
+                       + (done.stderr.strip().splitlines() or [""])[-1])
     from scipy.io import wavfile
     audio = wavfile.read(wav)[1].astype(np.float32) / 32768 if os.path.exists(wav) else np.zeros(0, np.float32)
     left, right = st.columns([3, 1]); frame_box = left.empty()

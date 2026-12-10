@@ -32,7 +32,7 @@ then **Runtime → Run all** twice: the first run installs packages and restarts
 `MyDrive/SIREN_student2/`, so after a disconnect run all again: finished steps are skipped and YOLO training resumes.
 The full run took about 45 min on a T4 (downloads ≈ 15 min, 31 training epochs at about 35 s each, the rest testing and videos).
 
-**Alert screen:**
+**Alert screen** (needs [ffmpeg](https://ffmpeg.org/download.html) on the PATH to read the video's sound; without it the app warns and scores the camera only):
 
 ```bash
 cd camera_fusion
@@ -108,7 +108,8 @@ The notebook chose **smart**. In case 4 the camera scores the white van about 0.
   `time`, `camera_confidence`, `siren_confidence`, `decision`, `rule`; rename them in `make_alert_event` if the team
   contract uses other names.
 - **Student 1 (siren model, event log):** save `score_audio(window)` (3 s, mono, 22,050 Hz → 0–1) as
-  `detector/audio.py`; the alert screen then uses it instead of the stand-in. Re-run notebook part 8 with it to update
+  `detector/audio.py`, either in a top-level `detector/` part folder or in `camera_fusion/detector/`; the alert
+  screen finds it in either place, uses it instead of the stand-in and names the active siren model in the sidebar. Re-run notebook part 8 with it to update
   the fusion table.
 
 ## References
