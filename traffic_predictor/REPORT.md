@@ -1,6 +1,6 @@
 # SIREN Traffic Predictor: Report
 
-Student 2 · CS4085 Deep Learning · Effat College of Engineering · 26 November 2026
+Student 3 · CS4085 Deep Learning · Effat College of Engineering · 26 November 2026
 
 A PDF copy of this report is in [`REPORT.pdf`](REPORT.pdf).
 
@@ -8,7 +8,7 @@ A PDF copy of this report is in [`REPORT.pdf`](REPORT.pdf).
 
 Our best model, a re-implementation of MTGNN, forecasts METR-LA traffic speed with a test error of **2.69 mph at 15 minutes and 3.05 mph at 30 minutes**, matching the MTGNN paper and beating DCRNN (2.77 / 3.15).
 
-The traffic predictor is Student 2's half of SIREN, the smart intersection. It forecasts average speed on 207 Los Angeles highway sensors 5, 15 and 30 minutes ahead, so the app can send an ambulance along the least congested route.
+The traffic predictor is Student 3's part of SIREN, the smart intersection. It forecasts average speed on 207 Los Angeles highway sensors 5, 15 and 30 minutes ahead, so the app can send an ambulance along the least congested route.
 
 We trained four models on the same data pipeline and scored them the same way as the papers:
 
@@ -174,12 +174,12 @@ Masked MAE / RMSE in mph on the PEMS-BAY test split:
 
 The app will use the MTGNN re-implementation, the model with the lowest error at 15 and 30 minutes. The other models stay in the report as the comparison the brief asks for.
 
-1. Student 1's emergency detector raises an alert when it finds an ambulance in a camera image or a siren in the audio.
+1. The emergency detector (Student 1's siren model and Student 2's camera model) raises an alert when it finds an ambulance in a camera image or a siren in the audio.
 2. MTGNN takes the last hour of readings from all 207 sensors and forecasts each sensor's speed 5 to 60 minutes ahead, in one pass.
 3. Each road segment's travel time is its length divided by the forecast speed for the moment the ambulance would reach it.
 4. A shortest-path search (NetworkX) picks the route with the lowest total time, and the map shows it with the forecast traffic.
 
-METR-LA has no ambulance data, so the app must state clearly that placing the ambulance on a METR-LA sensor is a **simulated scenario**. The app itself is not built yet; it is shared work with Student 1.
+METR-LA has no ambulance data, so the app must state clearly that placing the ambulance on a METR-LA sensor is a **simulated scenario**. The app itself is not built yet; it is shared work with the rest of the team.
 
 ## Limitations and future work
 
@@ -197,7 +197,7 @@ The results are strong but rest on one training run each, on freeway data from t
 - **PEMS-BAY**, the second benchmark in the project plan: so far only the transfer test of the METR-LA LSTM. Training LSTM and MTGNN on it (about 11.5 GPU hours) would give a second full comparison with the papers.
 - **Several runs per model**, to report a mean and spread like the papers.
 - **Jeddah.** The models can be retrained or fine-tuned on Jeddah data: METR-LA's shared layers are reused, the per-sensor parts start fresh, then everything trains at a low learning rate. Data could come from licensed historical speeds (TomTom, HERE), a live traffic API collected over weeks, a request to the municipality, or a SUMO simulation on OpenStreetMap roads. Jeddah-specific inputs such as day of week (Friday-Saturday weekend), prayer times and Ramadan would likely matter.
-- **Traffic-signal control.** With car counts per approach from Student 1's camera detector, the same forecasting pipeline could set green times 15 to 30 minutes ahead, and give green along the ambulance's route when the detector raises an alert. This must be tested in a simulator such as SUMO, against fixed-time lights.
+- **Traffic-signal control.** With car counts per approach from Student 2's camera detector, the same forecasting pipeline could set green times 15 to 30 minutes ahead, and give green along the ambulance's route when the detector raises an alert. This must be tested in a simulator such as SUMO, against fixed-time lights.
 
 ## What we learned
 
