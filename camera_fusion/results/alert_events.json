@@ -1,0 +1,43 @@
+{
+  "1_seen_and_heard": [
+    {
+      "time": 3.8,
+      "camera_confidence": 0.01,
+      "siren_confidence": 0.901,
+      "decision": true,
+      "rule": "smart"
+    },
+    {
+      "time": 8.6,
+      "camera_confidence": 0.002,
+      "siren_confidence": 0.903,
+      "decision": true,
+      "rule": "smart"
+    },
+    {
+      "time": 14.4,
+      "camera_confidence": 0.001,
+      "siren_confidence": 0.892,
+      "decision": true,
+      "rule": "smart"
+    }
+  ],
+  "2_heard_hidden": [
+    {
+      "time": 3.8,
+      "camera_confidence": 0.002,
+      "siren_confidence": 0.835,
+      "decision": true,
+      "rule": "smart"
+    },
+    {
+      "time": 8.8,
+      "camera_confidence": 0.018,
+      "siren_confidence": 0.883,
+      "decision": true,
+      "rule": "smart"
+    }
+  ],
+  "3_normal_traffic": [],
+  "4_white_van": []
+}
