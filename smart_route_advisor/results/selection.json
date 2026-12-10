@@ -1,0 +1,68 @@
+{
+  "selected": "mtgnn",
+  "lowest_val_mae": "mtgnn",
+  "contenders": [
+    "mtgnn"
+  ],
+  "rule": "lowest validation MAE (no other model within the tie margin)",
+  "gap_best_to_second_mph": 0.09364032745361328,
+  "tie_margin_mph": 0.05,
+  "ranking_by_val_mae": [
+    "mtgnn",
+    "tgcn_v2",
+    "lstm",
+    "tgcn"
+  ],
+  "selected_label": "MTGNN",
+  "decided_before_test": true,
+  "validation": {
+    "lstm": {
+      "mae_all": 3.29115,
+      "rmse_all": 6.8693,
+      "mae_15": 2.76056,
+      "mae_30": 3.30181,
+      "mae_60": 4.04937,
+      "rmse_15": 5.54413,
+      "rmse_30": 6.8497,
+      "rmse_60": 8.40703,
+      "ms_single": 215.98633,
+      "ms_batch64": 532.27792
+    },
+    "tgcn": {
+      "mae_all": 3.71332,
+      "rmse_all": 7.27965,
+      "mae_15": 3.22514,
+      "mae_30": 3.70265,
+      "mae_60": 4.4259,
+      "rmse_15": 6.12576,
+      "rmse_30": 7.26831,
+      "rmse_60": 8.64787,
+      "ms_single": 4.67812,
+      "ms_batch64": 141.49552
+    },
+    "tgcn_v2": {
+      "mae_all": 2.83754,
+      "rmse_all": 5.95069,
+      "mae_15": 2.50745,
+      "mae_30": 2.86569,
+      "mae_60": 3.32143,
+      "rmse_15": 4.94044,
+      "rmse_30": 6.00329,
+      "rmse_60": 7.13805,
+      "ms_single": 70.19149,
+      "ms_batch64": 2758.11122
+    },
+    "mtgnn": {
+      "mae_all": 2.7439,
+      "rmse_all": 5.69315,
+      "mae_15": 2.4634,
+      "mae_30": 2.77172,
+      "mae_60": 3.15313,
+      "rmse_15": 4.83338,
+      "rmse_30": 5.74945,
+      "rmse_60": 6.70815,
+      "ms_single": 14.17958,
+      "ms_batch64": 611.73915
+    }
+  }
+}

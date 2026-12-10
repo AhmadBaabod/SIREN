@@ -159,3 +159,8 @@ per sensor, 51,468 params, 30 epochs (hit the cap, val still slowly improving), 
   mirrors (raw.githubusercontent.com / media.githubusercontent.com for LFS). Local venv: `.venv/`.
 - Notebooks set `ROOT` to the `traffic_predictor/` folder (works from inside it, from the repo root,
   or on Colab where ROOT = cwd) and keep all paths under it.
+
+## Working with Gemini
+
+- The user sometimes has Claude write prompts to Gemini through Claude in Chrome
+  (gemini.google.com/app, already signed in).

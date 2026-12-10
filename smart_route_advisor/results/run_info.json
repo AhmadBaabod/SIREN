@@ -1,0 +1,42 @@
+{
+  "python": "3.13.18",
+  "torch": "2.15.0+cu132",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "torch_threads": 2,
+  "device": "cpu",
+  "seed": 0,
+  "batch_size": 64,
+  "quick_windows": null,
+  "started": "2026-11-28 22:22:26",
+  "windows": {
+    "train": 23974,
+    "val": 3425,
+    "test": 6850
+  },
+  "missing_target_share": {
+    "train": 0.07128070640671248,
+    "val": 0.06965642888207153,
+    "test": 0.12108789684638621
+  },
+  "scaler_fitted": [
+    54.405928307729845,
+    19.493739276634443
+  ],
+  "graph_buffers_match_adj_mat": {
+    "tgcn_L_max_abs_diff": 0.0,
+    "tgcn_v2_P_fwd_max_abs_diff": 0.0,
+    "tgcn_v2_P_bwd_max_abs_diff": 0.0
+  },
+  "last_written": "2026-11-28 22:42:52",
+  "seed0_repeat_identical_val": true,
+  "seed0_repeat_identical_test": true,
+  "noise_sensitivity_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "finished": "2026-11-28 22:42:52"
+}
