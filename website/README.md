@@ -4,7 +4,8 @@ A static website for the whole SIREN project: a live intersection console, a rou
 a traffic forecast explorer, results, team and the demo video. No server is needed.
 
 - **Live site (GitHub Pages):** https://ahmadbaabod.github.io/SIREN/website/
-- **Demo video:** [siren_demo.mp4](siren_demo.mp4)
+- **Demo video page (GitHub Pages):** https://ahmadbaabod.github.io/SIREN/website/video.html
+- **Video file:** [siren_demo.mp4](siren_demo.mp4)
 
 ## Pages
 
