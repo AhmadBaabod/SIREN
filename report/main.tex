@@ -1,49 +1,31 @@
 % =====================================================================
 %  SIREN: Smart Intersection Response & Emergency Navigation
 %  CS4085 Deep Learning, Effat University. Team project report.
-%  Upload this folder (main.tex, references.bib, figures/) to Overleaf.
-%  Compiler: pdfLaTeX. Bibliography: biber (Overleaf picks this up itself).
+%  Format: ACL template (acl.sty + acl_natbib.bst from github.com/acl-org/acl-style-files).
+%  Overleaf: upload this folder (main.tex, acl.sty, acl_natbib.bst, references.bib, figures/).
+%  Compiler: pdfLaTeX; bibliography: BibTeX (Overleaf runs it automatically).
 % =====================================================================
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
 
-% ---------- packages ----------
+% "preprint" = final camera-ready layout with page numbers (use "final" to drop them)
+\usepackage[preprint]{acl}
+\setlength\titlebox{7.6cm}   % room for four authors with IDs and emails
+
+\usepackage{times}
+\usepackage{latexsym}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[scaled=0.92]{helvet}
 \usepackage{microtype}
-\usepackage[margin=2.3cm,headheight=14pt]{geometry}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{booktabs,tabularx,array}
 \usepackage{amsmath,amssymb}
-\usepackage[dvipsnames,table]{xcolor}
-\usepackage{caption,subcaption}
+\usepackage{xcolor}
+\usepackage{subcaption}
 \usepackage{enumitem}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
-\usepackage[style=ieee,backend=biber]{biblatex}
-\addbibresource{references.bib}
-\usepackage[hidelinks]{hyperref}
-\usepackage[capitalise,noabbrev]{cleveref}
+\usetikzlibrary{arrows.meta,calc}
 
-% ---------- look ----------
-\definecolor{sirenred}{HTML}{C62828}
-\definecolor{sirenblue}{HTML}{1F5FAD}
-\definecolor{sirengrey}{HTML}{5F6B7A}
-\definecolor{rowgrey}{HTML}{F3F5F8}
-\hypersetup{colorlinks=true,linkcolor=sirenblue,citecolor=sirenblue,urlcolor=sirenblue}
-\captionsetup{font=small,labelfont={bf,color=sirenblue},labelsep=period}
-\setlist{itemsep=2pt,topsep=4pt}
-\titleformat{\section}{\Large\bfseries\sffamily\color{sirenblue}}{\thesection}{0.8em}{}
-\titleformat{\subsection}{\large\bfseries\sffamily}{\thesubsection}{0.8em}{}
-\titleformat{\subsubsection}{\normalsize\bfseries\sffamily}{\thesubsubsection}{0.8em}{}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{sirengrey}SIREN · Smart Intersection Brain}
-\fancyhead[R]{\small\sffamily\color{sirengrey}CS4085 Deep Learning}
-\fancyfoot[C]{\small\sffamily\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.2em}
 \newcommand{\best}[1]{\textbf{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
@@ -54,63 +36,35 @@
 \newcommand{\OmarEmail}{\fillin{university email}}
 \newcommand{\OsamaName}{Osama Raed Abutaha}
 \newcommand{\OsamaID}{S23108673}
-\newcommand{\OsamaEmail}{\href{mailto:orabutaha@effat.edu.sa}{orabutaha@effat.edu.sa}}
+\newcommand{\OsamaEmail}{\texttt{orabutaha@effat.edu.sa}}
 \newcommand{\AhmadName}{Ahmad Baabod}
 \newcommand{\AhmadID}{S22208053}
-\newcommand{\AhmadEmail}{\href{mailto:aabaabod@effat.edu.sa}{aabaabod@effat.edu.sa}}
+\newcommand{\AhmadEmail}{\texttt{aabaabod@effat.edu.sa}}
 \newcommand{\BaraaName}{Al-Baraa Mashaab}
 \newcommand{\BaraaID}{S23108699}
-\newcommand{\BaraaEmail}{\href{mailto:aomashaab@effat.edu.sa}{aomashaab@effat.edu.sa}}
-\newcommand{\Instructor}{Dr.~Naila Marir}
-\newcommand{\ReportDate}{December 2026}
+\newcommand{\BaraaEmail}{\texttt{aomashaab@effat.edu.sa}}
+
+\title{SIREN: Smart Intersection Response \& Emergency Navigation\\[2pt]
+\large Detecting Emergency Vehicles, Forecasting Traffic, and Advising the Clearest Route}
+
+\author{
+ \textbf{\OmarName} \quad \OmarID \\ \OmarEmail \\ Part 1: Siren detector
+ \And
+ \textbf{\OsamaName} \quad \OsamaID \\ \OsamaEmail \\ Part 2: Camera model and fusion
+ \AND
+ \textbf{\AhmadName} \quad \AhmadID \\ \AhmadEmail \\ Part 3: Traffic predictor
+ \And
+ \textbf{\BaraaName} \quad \BaraaID \\ \BaraaEmail \\ Part 4: Route advisor and website
+ \AND
+ \textbf{Effat College of Engineering, Effat University, Jeddah, Saudi Arabia} \\
+ CS4085 Deep Learning \quad·\quad Instructor: Dr.~Naila Marir \quad·\quad December 2026
+}
 
 \begin{document}
-
-% =====================================================================
-%  Title page
-% =====================================================================
-\begin{titlepage}
-  \thispagestyle{empty}
-  \centering
-  {\sffamily\large\color{sirengrey} Effat University · Effat College of Engineering\par}
-  {\sffamily\color{sirengrey} CS4085 Deep Learning · Course Project Report\par}
-  \vspace{2.6cm}
-  {\sffamily\fontsize{40}{44}\selectfont\bfseries\color{sirenred} SIREN\par}
-  \vspace{0.4cm}
-  {\sffamily\LARGE\bfseries Smart Intersection Response \& Emergency Navigation\par}
-  \vspace{0.3cm}
-  {\sffamily\large\color{sirengrey} Detecting emergency vehicles from camera and siren,\\
-   forecasting traffic speed, and advising the clearest route\par}
-  \vspace{0.5cm}
-  {\color{sirenred}\rule{0.25\textwidth}{1.2pt}\par}
-  \vspace{2.0cm}
-
-  {\sffamily\bfseries\large Team\par}
-  \vspace{0.3cm}
-  \renewcommand{\arraystretch}{1.35}
-  \begin{tabular}{@{}l l l l@{}}
-    \toprule
-    \textbf{Name} & \textbf{Student ID} & \textbf{Email} & \textbf{Part} \\
-    \midrule
-    \OmarName  & \OmarID  & \OmarEmail  & 1 · Siren detector \\
-    \OsamaName & \OsamaID & \OsamaEmail & 2 · Camera and fusion \\
-    \AhmadName & \AhmadID & \AhmadEmail & 3 · Traffic predictor \\
-    \BaraaName & \BaraaID & \BaraaEmail & 4 · Route advisor, website \\
-    \bottomrule
-  \end{tabular}
-
-  \vfill
-  {\sffamily Instructor: \Instructor\par}
-  \vspace{0.2cm}
-  {\sffamily\color{sirengrey}\ReportDate\par}
-  \vspace{0.3cm}
-  {\small\sffamily Code: \url{https://github.com/AhmadBaabod/SIREN} \quad·\quad
-   Demo: \url{https://ahmadbaabod.github.io/SIREN/website/}\par}
-\end{titlepage}
+\maketitle
 
 % =====================================================================
 \begin{abstract}
-\noindent
 Emergency vehicles lose critical minutes in congested traffic and at signalised intersections that do not know
 they are coming. SIREN is a smart-intersection prototype that combines three deep-learning components:
 (i) an emergency-vehicle detector that fuses a YOLOv8n camera model with a siren-sound classifier,
@@ -118,104 +72,85 @@ they are coming. SIREN is a smart-intersection prototype that combines three dee
 (iii) a route advisor that plans the ambulance's route on forecast rather than current speeds.
 The camera model reaches a precision of 0.966 and recall of 0.816 on the Roboflow Emergency Vehicle test set and
 runs at 17.7 frames per second on a two-core CPU. A ``smart'' fusion rule raises every alert in four demo scenarios
-with no false alarm, 3.8\,s after the vehicle appears on average. On the METR-LA benchmark, our re-implementation of
-MTGNN forecasts speed with a masked mean absolute error of 2.69\,mph at 15 minutes and 3.05\,mph at 30 minutes,
-matching the published MTGNN result and improving on DCRNN (2.77 / 3.15). Among changed routes in a preliminary
-survey, the forecast-based route was faster under the speeds actually recorded in 174 of 272 trips.
-All components are joined in a public bilingual website. The scenarios are simulated on recorded data and the
-system is a research prototype, not a deployed traffic service.
+with no false alarm, 3.8\,s after the vehicle appears on average. On METR-LA, our re-implementation of MTGNN
+forecasts speed with a masked mean absolute error of 2.69\,mph at 15 minutes and 3.05\,mph at 30 minutes, matching
+the published MTGNN result and improving on DCRNN (2.77 / 3.15). Among changed routes in a preliminary survey, the
+forecast-based route was faster under the speeds actually recorded in 174 of 272 trips. All components are joined
+in a public bilingual website. The scenarios are simulated on recorded data; SIREN is a research prototype, not a
+deployed traffic service.\footnote{Code: \url{https://github.com/AhmadBaabod/SIREN}.
+Demo: \url{https://ahmadbaabod.github.io/SIREN/website/}.}
 \end{abstract}
-
-\vspace{0.4cm}
-\noindent\textbf{Keywords:} emergency vehicle detection, sensor fusion, YOLOv8, traffic forecasting,
-graph neural networks, MTGNN, METR-LA, route planning.
-
-\tableofcontents
-\newpage
 
 % =====================================================================
 \section{Introduction}
 \label{sec:intro}
 
 When an ambulance is on its way, every minute counts. In dense cities it loses time in two places: in congested
-traffic, and at intersections whose signals run on fixed cycles and have no way of knowing that an emergency
-vehicle is approaching. Two pieces of information could reduce this delay: an early, reliable signal that an
-emergency vehicle is approaching the intersection, and a view of how traffic on the surrounding roads will develop
-over the next minutes, so that the vehicle is sent along the road that \emph{will} be clearest rather than the one
-that is clear now.
+traffic, and at intersections whose signals run on fixed cycles and cannot know that an emergency vehicle is
+approaching. Two pieces of information could reduce this delay: an early, reliable signal that an emergency vehicle
+is approaching, and a view of how traffic on the surrounding roads will develop over the next minutes, so that the
+vehicle is sent along the road that \emph{will} be clearest rather than the one that is clear now.
 
-SIREN (Smart Intersection Response \& Emergency Navigation) is our course project for CS4085 Deep Learning. It builds
-both pieces with deep learning and joins them in one application:
-
+SIREN builds both pieces with deep learning and joins them in one application:
 \begin{itemize}
-  \item \textbf{Detect.} A YOLOv8n object detector looks for emergency vehicles in camera frames, and a convolutional
-        network on mel spectrograms listens for sirens. A fusion rule turns the two scores into a single, stable alert
-        that switches a simulated traffic light to priority.
-  \item \textbf{Forecast.} Four forecasting models, from a time-only LSTM baseline to graph neural networks, predict
-        traffic speed on the METR-LA sensor network 5, 15 and 30 minutes ahead. The best, an MTGNN re-implementation,
-        matches the state of the art reported for this benchmark.
-  \item \textbf{Route.} A route advisor runs a shortest-travel-time search on the sensor graph using the forecast
-        speeds and compares the result with a route planned on current speeds.
+  \item \textbf{Detect.} A YOLOv8n detector looks for emergency vehicles in camera frames, and a CNN on mel
+        spectrograms listens for sirens. A fusion rule turns the two scores into one stable alert that switches a
+        simulated traffic light to priority.
+  \item \textbf{Forecast.} Four models, from a time-only LSTM baseline to graph neural networks, predict traffic
+        speed on the METR-LA sensor network 5, 15 and 30 minutes ahead.
+  \item \textbf{Route.} A route advisor runs a shortest-travel-time search on the sensor graph with the forecast
+        speeds and compares it with a route planned on current speeds.
 \end{itemize}
 
 \paragraph{Contributions.} (1) A camera--siren fusion rule that removes the false alarms of the simple ``either''
-rule without missing an alert in our demo scenarios; (2) a traffic-forecasting pipeline that reproduces the
-DCRNN/MTGNN evaluation protocol exactly, with four models compared under identical conditions and a zero-shot transfer
-test on a second city; (3) a forecast-driven route advisor with an honest comparison against a current-speed
-baseline; and (4) a public, bilingual (Arabic/English) website that runs the trained models in the browser.
+rule without missing an alert in our demo scenarios; (2) a forecasting pipeline that reproduces the DCRNN/MTGNN
+evaluation protocol exactly, with four models compared under identical conditions and a zero-shot test on a second
+city; (3) a forecast-driven route advisor with an honest comparison against a current-speed baseline; and (4) a
+public, bilingual (Arabic/English) website that runs the trained models in the browser.
 
-\paragraph{Scope.} All scenarios are \emph{simulated}: the demo clips are still images with mixed-in sound, and
-the traffic data is recorded Los Angeles freeway data from 2012 on which an ambulance position is placed by hand.
-SIREN is not a live traffic service, a navigation system, or a controller for a real traffic light.
+\paragraph{Scope.} All scenarios are \emph{simulated}: the demo clips are still images with mixed-in sound, and the
+traffic data is recorded Los Angeles freeway data from 2012 on which an ambulance position is placed by hand.
 
 % =====================================================================
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Emergency vehicle detection.} Asif et al.~\cite{asif2022siren} released a large dataset of emergency
-sirens and road noise and report 97\% accuracy for siren classification. Noor et al.~\cite{noor2024ambulance}
-detect ambulances with YOLOv8, reaching a precision of 0.976 and a recall of 0.958 on their own 3,000-image dataset.
-Mecocci and Grassi~\cite{mecocci2024rtaiaed} combine audio (MFCC) and visual (YOLOv8) evidence in a real-time
-emergency detector; their audio--visual design motivates our fusion step.
+\paragraph{Emergency vehicle detection.} \citet{asif2022siren} released a large dataset of emergency sirens and road
+noise and report 97\% accuracy for siren classification. \citet{noor2024ambulance} detect ambulances with YOLOv8,
+reaching a precision of 0.976 and a recall of 0.958 on their own 3,000-image dataset. \citet{mecocci2024rtaiaed}
+combine audio (MFCC) and visual (YOLOv8) evidence in a real-time emergency detector; their audio--visual design
+motivates our fusion step.
 
-\paragraph{Traffic forecasting.} Early deep models such as the fully connected LSTM (FC-LSTM)~\cite{hochreiter1997lstm}
-treat the sensor network as one vector and ignore its structure. DCRNN~\cite{li2018dcrnn} models traffic as a
-diffusion process on a directed road graph inside a recurrent encoder--decoder and introduced the METR-LA and PEMS-BAY
-benchmarks. STGCN~\cite{yu2018stgcn} and T-GCN~\cite{zhao2020tgcn} combine graph convolutions with convolutional or
-gated recurrent units. Graph WaveNet~\cite{wu2019graphwavenet} learns an adaptive adjacency matrix, and
-MTGNN~\cite{wu2020mtgnn} extends this with a graph-learning layer, mix-hop propagation and dilated inception
-convolutions; it is the strongest of the references we compare against on METR-LA. GMAN~\cite{zheng2020gman} uses
-attention instead of convolution.
+\paragraph{Traffic forecasting.} The fully connected LSTM (FC-LSTM) \citep{hochreiter1997lstm} treats the sensor
+network as one vector and ignores its structure. DCRNN \citep{li2018dcrnn} models traffic as a diffusion process on a
+directed road graph inside a recurrent encoder--decoder and introduced the METR-LA and PEMS-BAY benchmarks. STGCN
+\citep{yu2018stgcn} and T-GCN \citep{zhao2020tgcn} combine graph convolutions with convolutional or gated recurrent
+units. Graph WaveNet \citep{wu2019graphwavenet} learns an adaptive adjacency matrix, and MTGNN \citep{wu2020mtgnn}
+adds a graph-learning layer, mix-hop propagation and dilated inception convolutions; it is the strongest reference
+we compare against. GMAN \citep{zheng2020gman} uses attention instead of convolution.
 
 % =====================================================================
 \section{System Overview}
 \label{sec:system}
 
-\Cref{fig:architecture} shows how the parts work together. Camera frames and microphone audio from the
-intersection are scored every few hundred milliseconds. The fusion rule combines the two scores, and an alert switches
-the simulated traffic light to an emergency-priority state. The same alert triggers the route advisor, which takes
-the latest hour of sensor readings, asks the traffic forecaster for the speeds expected in the next 15 minutes, and
-returns the fastest route to the destination.
-
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=0.55cm and 0.6cm,
   box/.style={draw=#1,very thick,rounded corners=3pt,fill=#1!7,align=center,
-              minimum height=1.45cm,text width=2.75cm,font=\small\sffamily},
-  io/.style={draw=sirengrey,thick,rounded corners=3pt,fill=gray!5,align=center,
+              minimum height=1.35cm,text width=2.75cm,font=\small\sffamily},
+  io/.style={draw=gray,thick,rounded corners=3pt,fill=gray!5,align=center,
              minimum height=0.9cm,text width=2.75cm,font=\small\sffamily},
   arr/.style={-{Stealth[length=2.6mm]},thick,draw=black!70}]
-  \node[io]                at (0,0)      (cam)     {Camera frames};
-  \node[io]                at (0,-2.1)   (mic)     {Microphone audio};
-  \node[box=sirenred]      at (3.7,0)    (yolo)    {\textbf{Camera model}\\YOLOv8n\\(Part 2)};
-  \node[box=sirenred]      at (3.7,-2.1) (cnn)     {\textbf{Siren model}\\CNN on mel spectrogram\\(Part 1)};
-  \node[box=sirenred]      at (7.6,-1.05) (fuse)   {\textbf{Fusion}\\smart rule +\\2 of last 3};
-  \node[box=Green]         at (11.5,-1.05) (light) {\textbf{Traffic light}\\priority state\\machine};
-  \node[io]                at (0,-4.6)   (sensors) {207 METR-LA sensors, last hour};
-  \node[box=sirenblue]     at (3.7,-4.6) (fc)      {\textbf{Traffic forecaster}\\MTGNN\\(Part 3)};
-  \node[box=sirenblue]     at (7.6,-4.6) (route)   {\textbf{Route advisor}\\Dijkstra on\\travel time (Part 4)};
-  \node[box=Green]         at (11.5,-4.6) (app)    {\textbf{Website}\\map, alert, route,\\event log (Part 4)};
+  \node[io]            at (0,0)        (cam)     {Camera frames};
+  \node[io]            at (0,-2.0)     (mic)     {Microphone audio};
+  \node[box=red]       at (3.7,0)      (yolo)    {\textbf{Camera model}\\YOLOv8n (Part 2)};
+  \node[box=red]       at (3.7,-2.0)   (cnn)     {\textbf{Siren model}\\CNN on mel spectrogram\\(Part 1)};
+  \node[box=red]       at (7.6,-1.0)   (fuse)    {\textbf{Fusion}\\smart rule +\\2 of last 3};
+  \node[box=green!60!black] at (11.5,-1.0) (light) {\textbf{Traffic light}\\priority state machine};
+  \node[io]            at (0,-4.3)     (sensors) {207 METR-LA sensors, last hour};
+  \node[box=blue]      at (3.7,-4.3)   (fc)      {\textbf{Traffic forecaster}\\MTGNN (Part 3)};
+  \node[box=blue]      at (7.6,-4.3)   (route)   {\textbf{Route advisor}\\Dijkstra on travel time (Part 4)};
+  \node[box=green!60!black] at (11.5,-4.3) (app) {\textbf{Website}\\map, alert, route,\\event log (Part 4)};
   \draw[arr] (cam) -- (yolo);  \draw[arr] (mic) -- (cnn);
   \draw[arr] (yolo.east) -- (fuse); \draw[arr] (cnn.east) -- (fuse);
   \draw[arr] (fuse) -- (light);
@@ -227,121 +162,118 @@ returns the fastest route to the destination.
 \caption{SIREN architecture. Red: emergency detection; blue: traffic forecasting and routing; green: outputs shown
 to the operator. The dashed arrow is the alert that starts route planning.}
 \label{fig:architecture}
-\end{figure}
+\end{figure*}
+
+Figure~\ref{fig:architecture} shows how the parts work together. Camera frames and microphone audio from the
+intersection are scored every few hundred milliseconds. The fusion rule combines the two scores, and an alert
+switches the simulated traffic light to an emergency-priority state. The same alert triggers the route advisor, which
+takes the latest hour of sensor readings, asks the forecaster for the speeds expected 15 minutes ahead, and returns
+the fastest route to the destination.
 
 % =====================================================================
 \section{Data}
 \label{sec:data}
 
-\Cref{tab:datasets} lists the datasets. Datasets are not stored in the repository; each part's notebook downloads
-them. Test sets were kept strictly separate from training, and the demo scenarios are built only from data that no
-model saw during training.
-
-\begin{table}[h]
+\begin{table*}[t]
 \centering\small
-\caption{Datasets used by each part.}
-\label{tab:datasets}
-\rowcolors{2}{rowgrey}{white}
 \begin{tabularx}{\textwidth}{@{}l l Y@{}}
 \toprule
 \textbf{Part} & \textbf{Dataset} & \textbf{Use} \\
 \midrule
-Siren & Large-scale Emergency Siren \& Road Noise~\cite{asif2022siren} & Training and test for Part 1's siren model \\
-Siren (stand-in) & ESC-50~\cite{piczak2015esc} & 2,000 labelled 5-s sounds (40 sirens); folds 1--3 train, 4 validation, 5 test and demo sounds \\
+Siren & Emergency Siren \& Road Noise \citep{asif2022siren} & Training and test for Part 1's siren model \\
+Siren (stand-in) & ESC-50 \citep{piczak2015esc} & 2,000 labelled 5-s sounds (40 sirens); folds 1--3 train, 4 validation, 5 test and demo \\
 Camera & Roboflow Emergency Vehicle Detection v4 & Training, validation and test (one class: emergency vehicle) \\
 Camera & University of Bahrain Emergency Vehicles v6 & Out-of-domain test only (1,675 images) \\
 Camera & Open Images V7 (vans, trucks, buses) & Look-alike vehicles for false-alarm tests \\
-Traffic & METR-LA~\cite{li2018dcrnn} & 207 Los Angeles freeway sensors, Mar--Jun 2012, every 5 min \\
-Traffic & PEMS-BAY~\cite{li2018dcrnn} & 325 Bay Area sensors, Jan--Jun 2017; zero-shot transfer test \\
+Traffic & METR-LA \citep{li2018dcrnn} & 207 Los Angeles freeway sensors, Mar--Jun 2012, every 5 min \\
+Traffic & PEMS-BAY \citep{li2018dcrnn} & 325 Bay Area sensors, Jan--Jun 2017; zero-shot transfer test \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\caption{Datasets used by each part.}
+\label{tab:datasets}
+\end{table*}
 
-\paragraph{METR-LA.} The benchmark has $34{,}272$ time steps for $207$ sensors ($7.09$ million readings). A reading of
-exactly 0 means \emph{missing}, not stopped traffic: speeds between 0 and 5\,mph occur only 3,378 times, against
-575,302 exact zeros (8.11\%). Most zeros (77\%) come from network-wide outages in which all 207 sensors read 0 at the
-same time (\cref{fig:missing}). The test period has more missing targets (12.1\%) than training (7.1\%), so every
-score in this report ignores zero targets, as in the original papers.
+Table~\ref{tab:datasets} lists the datasets. Each part's notebook downloads its own data; test sets are kept
+separate from training, and the demo scenarios use only data that no model saw during training.
 
-\begin{figure}[t]
+\paragraph{METR-LA.} The benchmark has $34{,}272$ time steps for $207$ sensors ($7.09$ million readings). A reading
+of exactly 0 means \emph{missing}, not stopped traffic: speeds between 0 and 5\,mph occur only 3,378 times, against
+575,302 exact zeros (8.11\%). Most zeros (77\%) come from network-wide outages in which all sensors read 0 at once
+(Figure~\ref{fig:missing}). The test period has more missing targets (12.1\%) than training (7.1\%), so every score in
+this report ignores zero targets, as in the original papers.
+
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/metr_la_missing.png}
+\includegraphics[width=0.85\textwidth]{figures/metr_la_missing.png}
 \caption{Missing data in METR-LA: the speed histogram spikes at exactly 0, every sensor has some zeros, and the
 zeros cluster in network-wide outages.}
 \label{fig:missing}
-\end{figure}
+\end{figure*}
 
 % =====================================================================
 \section{Methods}
 \label{sec:methods}
 
 \subsection{Siren detection (Part 1)}
-Part 1 classifies three-second audio windows as \emph{siren} or \emph{road noise} with a convolutional neural network
-on log-mel spectrograms, trained on the Large-scale Emergency Siren \& Road Noise dataset~\cite{asif2022siren}. The
-model exposes one function, \texttt{score\_audio(window)}, which returns a siren probability between 0 and 1 for
-3\,s of mono audio at 22,050\,Hz. Until this model is merged, the system uses a stand-in with the same interface: a
-small CNN on log-mel spectrograms trained on ESC-50~\cite{piczak2015esc}, in which each training example is a random
-3-s window and sirens are mixed with other sounds (traffic, engines, rain) at random loudness and balanced 50/50 with
-non-sirens.
+Part 1 classifies three-second audio windows as \emph{siren} or \emph{road noise} with a CNN on log-mel spectrograms,
+trained on the dataset of \citet{asif2022siren}. It exposes one function, \texttt{score\_audio(window)}, returning a
+siren probability for 3\,s of mono audio at 22,050\,Hz. Until it is merged, the system uses a stand-in with the same
+interface: a small log-mel CNN trained on ESC-50 \citep{piczak2015esc}, in which each example is a random 3-s window
+and sirens are mixed with other sounds (traffic, engines, rain) at random loudness, balanced 50/50 with non-sirens.
 
 \subsection{Camera detection (Part 2)}
-We fine-tuned YOLOv8n~\cite{jocher2023yolov8}, the smallest YOLOv8 model, so that it can run on a CPU at the
-intersection. The Roboflow v4 dataset labels ambulances, police cars and fire trucks as one class, so the model
-detects \emph{emergency vehicles} in general. Training used $416\times416$ images, batch size 32, an initial learning
-rate of 0.01 and early stopping with a patience of 15 epochs (stopped after 31 of at most 80 epochs, about 35\,s per
-epoch on a T4 GPU). The trained model was exported to ONNX and timed with ONNX Runtime on a two-core CPU. A frame's
-camera score is the highest emergency-vehicle confidence in that frame.
+We fine-tuned YOLOv8n \citep{jocher2023yolov8}, the smallest YOLOv8 model, so that it can run on a CPU at the
+intersection. Roboflow v4 labels ambulances, police cars and fire trucks as one class, so the model detects
+\emph{emergency vehicles} in general. Training used $416\times416$ images, batch size 32, an initial learning rate of
+0.01 and early stopping with patience 15 (stopped after 31 of at most 80 epochs, about 35\,s per epoch on a T4 GPU).
+The model was exported to ONNX and timed with ONNX Runtime on a two-core CPU. A frame's camera score is its highest
+emergency-vehicle confidence.
 
 \subsection{Fusion and signal priority (Part 2)}
-Three fusion rules were compared on the camera score $c$ and siren score $s$:
+Three rules were compared on the camera score $c$ and siren score $s$:
 \begin{itemize}
-  \item \textbf{either}, the rule in the project brief: alert if $c \ge 0.5$ or $s \ge 0.5$;
-  \item \textbf{both}: alert if $c \ge 0.7$ and $s \ge 0.7$;
-  \item \textbf{smart}: alert if $s \ge 0.8$, or if $0.6\,s + 0.4\,c \ge 0.6$.
+  \item \textbf{either} (project brief): $c \ge 0.5$ or $s \ge 0.5$;
+  \item \textbf{both}: $c \ge 0.7$ and $s \ge 0.7$;
+  \item \textbf{smart}: $s \ge 0.8$, or $0.6\,s + 0.4\,c \ge 0.6$.
 \end{itemize}
-The smart rule trusts a confident siren on its own, because a siren is heard before the vehicle is seen and is
-harder to imitate, but needs the camera's support when the siren is uncertain. A raw decision becomes an alert only
-when at least two of the last three checks agree, which removes single-frame flicker. The traffic light is a state
-machine with three states: \textsc{normal} (a fixed 20-s cycle), \textsc{priority} (green while the alert is active)
-and \textsc{hold} (green for 10 more seconds after the alert ends, so the vehicle can clear the junction).
+The smart rule trusts a confident siren on its own, because a siren is heard before the vehicle is seen and is harder
+to imitate, but needs the camera's support when the siren is uncertain. A raw decision becomes an alert only when at
+least two of the last three checks agree. The traffic light is a state machine with three states: \textsc{normal}
+(fixed 20-s cycle), \textsc{priority} (green while the alert is active) and \textsc{hold} (green for 10 more seconds
+so the vehicle can clear the junction).
 
 \subsection{Traffic forecasting (Part 3)}
 
-\paragraph{Pipeline.} We copied the pipeline of MTGNN~\cite{wu2020mtgnn}, which reuses DCRNN's data
-script~\cite{li2018dcrnn}, so that our scores are directly comparable with both papers. Each sample has the last 12
-steps (one hour) of speed and time of day for every sensor as input and the next 12 steps as target. Windows are split
-in time order into 70\% training, 10\% validation and 20\% test ($23{,}974 / 3{,}425 / 6{,}850$ windows, DCRNN's exact
-counts). Only the speed input is standardised, with the mean and standard deviation of the training inputs; missing
-readings stay 0 in the inputs and are ignored in the loss and metrics.
+\paragraph{Pipeline.} We copied the pipeline of MTGNN \citep{wu2020mtgnn}, which reuses DCRNN's data script
+\citep{li2018dcrnn}, so our scores are directly comparable with both papers. Each sample has the last 12 steps (one
+hour) of speed and time of day for every sensor as input and the next 12 steps as target. Windows are split in time
+order 70/10/20 ($23{,}974 / 3{,}425 / 6{,}850$ windows, DCRNN's exact counts). Only the speed input is standardised,
+with training-input statistics; missing readings stay 0 in the inputs and are ignored in the loss and metrics.
 
 \paragraph{Masked metrics.} With $\Omega$ the set of non-missing targets,
-\begin{equation}
-  \mathrm{MAE} = \frac{1}{|\Omega|}\sum_{i\in\Omega}\lvert \hat{y}_i - y_i\rvert, \qquad
-  \mathrm{RMSE} = \sqrt{\frac{1}{|\Omega|}\sum_{i\in\Omega}(\hat{y}_i - y_i)^2 },
-\end{equation}
-reported at 5, 15 and 30 minutes (output steps 1, 3 and 6). The mask matters: a naive forecast that repeats each
-sensor's last real reading scores 3.50\,mph at 15 minutes with the mask, but 10.15\,mph without it.
+\begin{align}
+  \mathrm{MAE}  &= \tfrac{1}{|\Omega|}\textstyle\sum_{i\in\Omega}\lvert \hat{y}_i - y_i\rvert, \\
+  \mathrm{RMSE} &= \sqrt{\tfrac{1}{|\Omega|}\textstyle\sum_{i\in\Omega}(\hat{y}_i - y_i)^2 },
+\end{align}
+reported at 5, 15 and 30 minutes (output steps 1, 3 and 6). The mask matters: a naive repeat-last-reading forecast
+scores 3.50\,mph at 15 minutes with the mask, but 10.15\,mph without it.
 
-\paragraph{Models.} \Cref{tab:models} summarises the four models.
+\paragraph{Models.} Table~\ref{tab:models} summarises the four models.
 \begin{itemize}
-  \item \textbf{LSTM baseline} (time only, as the brief requires): one two-layer LSTM shared by all sensors; each
-        sensor's history goes in and its next 12 speeds come out. It never sees the road graph.
-  \item \textbf{T-GCN}~\cite{zhao2020tgcn}, the brief's GCN + GRU model: a GRU whose gates are graph convolutions over
-        the normalised road adjacency matrix. The cell is taken from the official code.
-  \item \textbf{T-GCN v2}, our DCRNN-style rebuild of T-GCN: two-way, two-hop diffusion convolution in the GRU gates and
-        a two-layer encoder--decoder that predicts one step at a time.
-  \item \textbf{MTGNN}~\cite{wu2020mtgnn}, rebuilt from the official code with its METR-LA settings: a graph-learning
-        layer keeps each sensor's 20 strongest learned links, and three layers of dilated inception convolutions and
-        mix-hop graph convolutions produce all 12 steps at once. Our model has 402,284 trainable parameters; with the
-        three residual convolutions that the original creates but never uses, the count is 405,452, identical to the
-        original.
+  \item \textbf{LSTM baseline} (time only, as the brief requires): one two-layer LSTM shared by all sensors; it never
+        sees the road graph.
+  \item \textbf{T-GCN} \citep{zhao2020tgcn}, the brief's GCN + GRU model: a GRU whose gates are graph convolutions
+        over the normalised road adjacency; the cell is taken from the official code.
+  \item \textbf{T-GCN v2}, our DCRNN-style rebuild: two-way, two-hop diffusion convolution in the GRU gates and a
+        two-layer encoder--decoder that predicts one step at a time.
+  \item \textbf{MTGNN} \citep{wu2020mtgnn}, rebuilt from the official code with its METR-LA settings: a graph-learning
+        layer keeps each sensor's 20 strongest learned links; three layers of dilated inception and mix-hop graph
+        convolutions output all 12 steps at once. Counting the three residual convolutions that the original creates
+        but never uses, our parameter count (405,452) is identical to the original.
 \end{itemize}
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering\small
-\caption{Traffic forecasting models.}
-\label{tab:models}
-\rowcolors{2}{rowgrey}{white}
 \begin{tabularx}{\textwidth}{@{}l Y Y r@{}}
 \toprule
 \textbf{Model} & \textbf{Road graph} & \textbf{Temporal model} & \textbf{Parameters} \\
@@ -352,54 +284,54 @@ T-GCN v2 & road distances, both directions, 2 hops & GRU encoder--decoder with d
 MTGNN (ours) & learned, top 20 links per sensor & dilated inception convolutions, 3 layers & 402,284 \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\caption{Traffic forecasting models (trainable parameters).}
+\label{tab:models}
+\end{table*}
 
 \paragraph{Training.} All models minimise the masked MAE in mph with Adam, gradient clipping at 5 and batch size 64,
 keeping the weights with the lowest validation MAE. The LSTM trains for up to 30 epochs with early stopping. The graph
-models follow MTGNN's recipe: 100 epochs, learning rate $10^{-3}$, weight decay $10^{-4}$ and curriculum learning, in
-which the loss starts with the 5-minute step and adds one more step every 2,500 batches. They were trained on a
-Kaggle T4 GPU (MTGNN: about 162\,s per epoch); checkpoints are saved every epoch so that interrupted runs resume.
+models follow MTGNN's recipe: 100 epochs, learning rate $10^{-3}$, weight decay $10^{-4}$ and curriculum learning (the
+loss starts with the 5-minute step and adds one step every 2,500 batches), trained on a Kaggle T4 GPU.
 
 \subsection{Route advisor (Part 4)}
-The route advisor works on the METR-LA sensor network: nodes are the 207 sensors and the default graph has the 1,515
-directed links of the forecasting graph (mean length 2.6\,km). The speed of an edge is the harmonic mean of its two end
-sensors' speeds, $v = 2/(1/v_{\text{from}} + 1/v_{\text{to}})$, and its travel time is its length divided by $v$. NetworkX
-Dijkstra~\cite{hagberg2008networkx} finds the fastest route twice: once with the \emph{current} speeds (the last
-reading, the baseline) and once with the MTGNN \emph{forecast} for 15 minutes ahead. Missing or implausible speeds
-(outside 1--120\,mph) are never filled in: edges that touch them are excluded and the result reports them. An
-interactive Streamlit app and the project website show both routes on a map.
+Nodes are the 207 sensors; the default graph has the 1,515 directed links of the forecasting graph (mean length
+2.6\,km). An edge's speed is the harmonic mean of its end sensors' speeds,
+$v = 2/(1/v_{\text{from}} + 1/v_{\text{to}})$, and its travel time is length$/v$. NetworkX Dijkstra
+\citep{hagberg2008networkx} finds the fastest route twice: with the \emph{current} speeds (baseline) and with the
+MTGNN \emph{forecast} 15 minutes ahead. Missing or implausible speeds (outside 1--120\,mph) are never filled in: edges
+that touch them are excluded and reported. A Streamlit app and the project website show both routes on a map.
 
 % =====================================================================
 \section{Results}
 \label{sec:results}
 
 \subsection{Camera model}
-\Cref{tab:camera} compares the camera model with Noor et al.~\cite{noor2024ambulance}. On the Roboflow test set its
-precision matches the paper's, while its recall is lower. On the Bahrain set, which it never saw in training, recall
-drops to 0.35 (\cref{fig:bahrain}): the model misses most Gulf ambulances. Only 4 of 194 held-out vans, trucks and buses
+Table~\ref{tab:camera} compares the camera model with \citet{noor2024ambulance}. On the Roboflow test set its precision
+matches the paper's while recall is lower. On the Bahrain set, never seen in training, recall drops to 0.35
+(Figure~\ref{fig:camera}): the model misses most Gulf ambulances. Only 4 of 194 held-out vans, trucks and buses
 (2.1\%) were wrongly flagged, and the ONNX model runs at 17.7 frames per second on a two-core CPU, above the target of 10.
 
-\begin{table}[h]
+\begin{table}[t]
 \centering\small
-\caption{Camera model (YOLOv8n, 416\,px). ``Fair'' counts ambulance and fire-truck boxes as correct (the meaning of our
-class); ``strict'' counts ambulances only. Noor et al.\ used a different dataset, so this is not a head-to-head comparison.}
-\label{tab:camera}
-\rowcolors{2}{rowgrey}{white}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
-\textbf{Model / test set} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{mAP@0.5} \\
+\textbf{Test set} & \textbf{P} & \textbf{R} & \textbf{F1} & \textbf{mAP50} \\
 \midrule
-Noor et al.~2024 (YOLOv8, own 3,000 images) & 0.976 & 0.958 & 0.967 & -- \\
-Ours, Roboflow v4 test (147 images)          & \best{0.966} & 0.816 & 0.885 & 0.889 \\
-Ours, Bahrain v6, fair (1,675 images, unseen) & 0.594 & 0.351 & 0.441 & 0.380 \\
-Ours, Bahrain v6, strict                      & 0.336 & 0.345 & 0.341 & 0.246 \\
+Noor et al. (own data) & 0.976 & 0.958 & 0.967 & -- \\
+Roboflow v4 test       & \best{0.966} & 0.816 & 0.885 & 0.889 \\
+Bahrain v6, fair       & 0.594 & 0.351 & 0.441 & 0.380 \\
+Bahrain v6, strict     & 0.336 & 0.345 & 0.341 & 0.246 \\
 \bottomrule
 \end{tabular}
+\caption{Camera model (YOLOv8n, 416\,px). ``Fair'' counts ambulance and fire-truck boxes as correct; ``strict''
+ambulances only. Noor et al.\ used a different dataset, so this is not a head-to-head comparison.}
+\label{tab:camera}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure*}[t]
 \centering
-\begin{subfigure}[b]{0.45\textwidth}
+\begin{subfigure}[b]{0.40\textwidth}
   \includegraphics[width=\textwidth]{figures/yolo_pr_curve.png}
   \caption{Precision--recall curve, Roboflow validation set.}
 \end{subfigure}\hfill
@@ -408,60 +340,57 @@ Ours, Bahrain v6, strict                      & 0.336 & 0.345 & 0.341 & 0.246 \\
   \caption{Examples from the unseen Bahrain test set.}
 \end{subfigure}
 \caption{Camera model evaluation.}
-\label{fig:bahrain}
-\end{figure}
+\label{fig:camera}
+\end{figure*}
 
 \subsection{Siren model}
-Part 1's siren model is still being finalised; its accuracy, precision, recall and F1 will be reported against Asif
-et al.~\cite{asif2022siren} (97\% accuracy) once it is merged. The stand-in model reaches an accuracy of 0.888, a
-precision of 0.928, a recall of 0.840 and an F1 of 0.882 on a balanced noisy test built from ESC-50 fold 5. On the clean
-fold it finds 7 of 8 sirens but also flags other loud sounds (precision 0.184), which is why fusion with the camera is
-needed. Because it uses a different dataset, it is not comparable with Asif et al.
+Part 1's model is still being finalised; its accuracy, precision, recall and F1 will be reported against
+\citet{asif2022siren} (97\% accuracy) once merged. The stand-in reaches accuracy 0.888, precision 0.928, recall 0.840
+and F1 0.882 on a balanced noisy test built from ESC-50 fold 5. On the clean fold it finds 7 of 8 sirens but also
+flags other loud sounds (precision 0.184), which is why fusion with the camera is needed. It uses a different dataset,
+so it is not comparable with \citet{asif2022siren}.
 
 \subsection{Fusion}
-\Cref{tab:fusion} evaluates the three rules on four demo scenarios: an ambulance that is seen and heard, an ambulance
-that is heard but hidden, normal traffic, and a white van that looks like an ambulance but has no siren. The
-\emph{either} rule raises a false alarm on the van, because the camera scores it about 0.8 for three seconds
-(\cref{fig:signals}); the \emph{both} rule misses the two scenarios in which the camera does not see the ambulance
-clearly. The \emph{smart} rule raises every alert with no false alarm.
-
-\begin{table}[h]
-\centering\small
-\caption{Fusion rules on the four demo scenarios (alert = rule plus ``2 of the last 3'').}
-\label{tab:fusion}
-\rowcolors{2}{rowgrey}{white}
-\begin{tabular}{@{}l c c c@{}}
-\toprule
-\textbf{Rule} & \textbf{Missed alerts} & \textbf{False alarms / min} & \textbf{Mean time to alert} \\
-\midrule
-either ($c \ge 0.5$ or $s \ge 0.5$)                  & 0 & 4.05 (white van) & 2.1\,s \\
-both ($c \ge 0.7$ and $s \ge 0.7$)                   & 2 & 0 & -- \\
-\best{smart} ($s \ge 0.8$ or $0.6s + 0.4c \ge 0.6$)  & \best{0} & \best{0} & 3.8\,s \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{figures/demo_signals.png}
-\caption{Camera and siren scores over time in the four demo scenarios. In the white-van scenario the camera score
-is high but the siren stays low, so the smart rule raises no alert.}
-\label{fig:signals}
-\end{figure}
-
-\subsection{Traffic forecasting}
-\Cref{tab:traffic} gives the METR-LA test results. Our MTGNN re-implementation is the best model at 15 and 30
-minutes, with 2.69 and 3.05\,mph (2.689 and 3.052 to three decimals), equal to the MTGNN paper and better than DCRNN.
-T-GCN v2 is level with it at 5 minutes and matches DCRNN. The LSTM baseline beats the published FC-LSTM, while the
-original T-GCN is weaker than the LSTM. \Cref{fig:horizon} shows that errors grow with the horizon and that the
-advantage of the graph models grows with it: at 60 minutes MTGNN is about 1\,mph better than the LSTM.
+Table~\ref{tab:fusion} evaluates the rules on four demo scenarios: an ambulance seen and heard, one heard but hidden,
+normal traffic, and a white van that looks like an ambulance but has no siren. The \emph{either} rule raises a false
+alarm on the van, which the camera scores about 0.8 for three seconds (Figure~\ref{fig:signals}); \emph{both} misses
+the two scenarios in which the camera does not see the ambulance clearly. \emph{Smart} raises every alert with no
+false alarm.
 
 \begin{table}[t]
 \centering\small
-\caption{Traffic forecasting on the METR-LA test split (6,850 windows). Masked MAE / RMSE in mph; lower is better.
-The papers report 15, 30 and 60 minutes, so their 5-minute cells are empty.}
-\label{tab:traffic}
-\rowcolors{2}{rowgrey}{white}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+\textbf{Rule} & \textbf{Missed} & \textbf{False / min} & \textbf{Time to alert} \\
+\midrule
+either       & 0 & 4.05 & 2.1\,s \\
+both         & 2 & 0    & -- \\
+\best{smart} & \best{0} & \best{0} & 3.8\,s \\
+\bottomrule
+\end{tabular}
+\caption{Fusion rules on the four demo scenarios (alert = rule plus ``2 of the last 3''). The \emph{either} rule's
+false alarms all come from the white van.}
+\label{tab:fusion}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/demo_signals.png}
+\caption{Camera and siren scores over time in the four demo scenarios. In the white-van scenario the camera score is
+high but the siren stays low, so the smart rule raises no alert.}
+\label{fig:signals}
+\end{figure*}
+
+\subsection{Traffic forecasting}
+Table~\ref{tab:traffic} gives the METR-LA test results. Our MTGNN re-implementation is the best model at 15 and 30
+minutes (2.689 and 3.052\,mph), equal to the MTGNN paper and better than DCRNN. T-GCN v2 is level with it at 5 minutes
+and matches DCRNN. The LSTM baseline beats the published FC-LSTM, while the original T-GCN is weaker than the LSTM.
+Figure~\ref{fig:horizon} shows that errors grow with the horizon and so does the advantage of the graph models: at 60
+minutes MTGNN is about 1\,mph better than the LSTM.
+
+\begin{table*}[t]
+\centering\small
 \begin{tabular}{@{}l l c c c@{}}
 \toprule
 \textbf{Model} & \textbf{Source} & \textbf{5 min} & \textbf{15 min} & \textbf{30 min} \\
@@ -476,65 +405,64 @@ MTGNN                      & MTGNN paper & --          & 2.69 / 5.18 & 3.05 / 6.
 MTGNN re-implementation    & ours        & 2.26 / 3.94 & \best{2.69 / 5.16} & \best{3.05 / 6.15} \\
 \bottomrule
 \end{tabular}
+\caption{Traffic forecasting on the METR-LA test split (6,850 windows). Masked MAE / RMSE in mph; lower is better.
+The papers report 15, 30 and 60 minutes, so their 5-minute cells are empty.}
+\label{tab:traffic}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/mae_by_horizon.png}
+\caption{Test MAE for every step, 5 to 60 minutes ahead.}
+\label{fig:horizon}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/forecast_example_all_models.png}
+\caption{15-minute forecasts on sensor 717462, Tuesday 5 June 2012. Every model lags sudden changes by a step or two;
+the LSTM, T-GCN v2 and MTGNN stay close to the real speed during the slowdown, while T-GCN forecasts false recoveries.}
+\label{fig:example}
+\end{figure*}
+
+\paragraph{Other published models.} On METR-LA at 15 / 30 minutes, STGCN reports 2.88 / 3.47, Graph WaveNet 2.69 /
+3.07 \citep{wu2019graphwavenet} and GMAN 2.77 / 3.07 \citep{zheng2020gman,oreshkin2021fcgaga}. Our MTGNN ties the best
+of these. Reruns in other papers often differ by up to 0.1\,mph and the MTGNN paper averages 10 runs, while ours is a
+single run, so ``matches'' is the fair claim, not ``beats''.
+
+\paragraph{Second city: PEMS-BAY.} Applied to the Bay Area without retraining, the Los Angeles LSTM scores 1.58 /
+2.07\,mph at 15 / 30 minutes, about level with the naive forecast (1.59 / 2.17) and better than the FC-LSTM trained
+on PEMS-BAY itself (2.05 / 2.20). Models trained on the Bay Area are clearly better (MTGNN paper: 1.32 / 1.65), so a
+new city such as Jeddah needs local data.
+
+\subsection{Route advisor and whole system}
+In a survey over five test-period weekday windows with 100 random sensor pairs each, both methods found a route for
+426 of 500 pairs (85.2\%). Among the 272 changed routes that could be scored with the speeds actually recorded 15
+minutes later, the forecast route was faster in 174 (64\%) and the current-speed route in 98, with a mean advantage of
+0.29 minutes; the median gain is small (0.04 minutes). Table~\ref{tab:system} summarises the whole system, and
+Figure~\ref{fig:app} shows the route advisor app.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}Y r@{}}
+\toprule
+\textbf{Measure} & \textbf{Result} \\
+\midrule
+Mean time to alert (smart rule) & 3.8\,s \\
+Camera speed, 2-core CPU (ONNX) & 17.7 fps \\
+False alarms (normal traffic, white van) & 0 \\
+Changed routes faster with forecast & 174/272 \\
+\bottomrule
+\end{tabularx}
+\caption{Whole-system measurements.}
+\label{tab:system}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\begin{subfigure}[b]{0.62\textwidth}
-  \includegraphics[width=\textwidth]{figures/mae_by_horizon.png}
-  \caption{Test MAE for every step, 5 to 60 minutes ahead.}
-  \label{fig:horizon}
-\end{subfigure}
-
-\vspace{0.3cm}
-\begin{subfigure}[b]{\textwidth}
-  \includegraphics[width=\textwidth]{figures/forecast_example_all_models.png}
-  \caption{15-minute forecasts on sensor 717462, Tuesday 5 June 2012.}
-  \label{fig:example}
-\end{subfigure}
-\caption{Traffic forecasting results. In (b), every model lags sudden changes by a step or two; the LSTM, T-GCN v2 and
-MTGNN stay close to the real speed during the slowdown, while T-GCN forecasts false recoveries.}
-\end{figure}
-
-\paragraph{Comparison with other published models.} On METR-LA at 15 / 30 minutes, STGCN reports 2.88 / 3.47 and Graph
-WaveNet 2.69 / 3.07~\cite{wu2019graphwavenet}, and GMAN 2.77 / 3.07~\cite{zheng2020gman,oreshkin2021fcgaga}. Our MTGNN
-ties the best of these. Reruns in other papers often differ by up to 0.1\,mph and the MTGNN paper averages 10 runs,
-while ours is a single run, so ``matches'' is the fair claim, not ``beats''.
-
-\paragraph{Second city: PEMS-BAY.} Applied to the Bay Area without retraining, the Los Angeles LSTM scores 1.58 / 2.07\,mph
-at 15 / 30 minutes, about level with the naive forecast (1.59 / 2.17) and better than the FC-LSTM trained on PEMS-BAY
-itself (2.05 / 2.20). Models trained on the Bay Area are clearly better (MTGNN paper: 1.32 / 1.65), so a new city such
-as Jeddah needs local data.
-
-\subsection{Route advisor and whole system}
-In a survey over five test-period weekday windows with 100 random sensor pairs each, both methods found a route for
-426 of 500 pairs (85.2\%) on the default graph. Among the 272 changed routes that could be scored with the speeds that
-were actually recorded 15 minutes later, the forecast-based route was faster in 174 (64\%) and the current-speed route
-in 98, with a mean advantage of 0.29 minutes; the median gain is small (0.04 minutes under the forecast speeds).
-\Cref{tab:system} summarises the whole system, and \cref{fig:app} shows the route advisor app.
-
-\begin{table}[h]
-\centering\small
-\caption{Whole-system measurements.}
-\label{tab:system}
-\rowcolors{2}{rowgrey}{white}
-\begin{tabular}{@{}l r@{}}
-\toprule
-\textbf{Measure} & \textbf{Result} \\
-\midrule
-Time from vehicle in view or siren to alert (smart rule, four scenarios) & 3.8\,s on average \\
-Camera speed on a two-core CPU (YOLOv8n, ONNX Runtime) & 17.7 frames/s \\
-False alarms on the normal-traffic and white-van scenarios & 0 \\
-Changed routes faster with the forecast (recorded speeds, +15 min) & 174 of 272 (64\%) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.78\textwidth]{figures/route_app.png}
-\caption{The route advisor app: a historical window from the test period, the MTGNN forecast 15 minutes ahead and
-the recorded speeds of the chosen sensors.}
+\includegraphics[width=\columnwidth]{figures/route_app.png}
+\caption{The route advisor app: a historical window from the test period, the MTGNN forecast 15 minutes ahead and the
+recorded speeds of the chosen sensors.}
 \label{fig:app}
 \end{figure}
 
@@ -547,30 +475,26 @@ hidden or look different from its training images, and the siren model reacts to
 siren more, while still requiring the camera's support for uncertain sounds, removed every false alarm in our
 scenarios at the cost of about 1.7\,s of extra time to alert.
 
-\paragraph{Domain shift is the main weakness of the camera model.} Precision on the Roboflow test set equals the
-published result, but recall on Bahrain images is only 0.35. Ambulances in the Gulf look different from those in the
-training data. More varied training images, including Saudi ambulances, are the most important improvement.
+\paragraph{Domain shift is the camera model's main weakness.} Precision on Roboflow equals the published result, but
+recall on Bahrain images is only 0.35. More varied training images, including Saudi ambulances, are the most
+important improvement.
 
-\paragraph{The road graph helps traffic forecasts, if the model can use it.} The simple T-GCN, whose graph reaches only
-direct neighbours in one direction, is worse than the time-only LSTM. Rebuilt with two-way, two-hop diffusion and a
-step-by-step decoder (T-GCN v2), the same idea matches DCRNN. MTGNN's learned graph can link sensors that behave alike
-without being neighbours, and its lead grows with the forecast horizon.
+\paragraph{The road graph helps, if the model can use it.} The simple T-GCN, whose graph reaches only direct neighbours
+in one direction, is worse than the time-only LSTM. Rebuilt with two-way, two-hop diffusion and a step-by-step decoder
+(T-GCN v2), the same idea matches DCRNN. MTGNN's learned graph can link sensors that behave alike without being
+neighbours, and its lead grows with the horizon.
 
 \paragraph{Better forecasts give modest routing gains.} The forecast route wins most changed trips, but the typical
-gain is small. Freeway sensors offer few alternative routes, and a 15-minute forecast is applied to the whole trip.
-Larger gains would require a real road network and forecasts that advance along the route.
+gain is small: freeway sensors offer few alternative routes, and one 15-minute forecast is applied to the whole trip.
 
-\subsection{Limitations}
+\section*{Limitations}
 \begin{itemize}
-  \item \textbf{Simulated scenarios.} The demo clips are still images with mixed-in sound, and the ambulance position on
-        a METR-LA sensor is chosen by hand.
-  \item \textbf{Freeway data from the United States.} METR-LA and PEMS-BAY contain no signalised intersections; city
-        traffic behaves differently.
-  \item \textbf{Sensor network, not roads.} Routes are sequences of sensors with inferred distances, not street-level
-        navigation.
-  \item \textbf{Single runs.} Each model was trained once, so differences of a few hundredths of a mph are within
-        run-to-run noise.
-  \item \textbf{Small demo set.} The fusion results come from four 15-s scenarios.
+  \item \textbf{Simulated scenarios.} Demo clips are still images with mixed-in sound; the ambulance position on a
+        METR-LA sensor is chosen by hand.
+  \item \textbf{US freeway data.} METR-LA and PEMS-BAY contain no signalised intersections.
+  \item \textbf{Sensor network, not roads.} Routes are sequences of sensors, not street-level navigation.
+  \item \textbf{Single runs.} Differences of a few hundredths of a mph are within run-to-run noise.
+  \item \textbf{Small demo set.} Fusion results come from four 15-s scenarios.
 \end{itemize}
 
 % =====================================================================
@@ -579,46 +503,32 @@ Larger gains would require a real road network and forecasts that advance along 
 
 SIREN shows that a small set of deep-learning models can together detect an approaching emergency vehicle, give it
 signal priority and advise a route based on where traffic is heading. The fused detector alerted in every demo
-scenario without a false alarm, the camera model runs in real time on a CPU, and our traffic forecaster matches the
-best published result on METR-LA.
+scenario without a false alarm, the camera model runs in real time on a CPU, and our forecaster matches the best
+published result on METR-LA. Future work: (1) merge and evaluate Part 1's siren model; (2) train the camera model on
+more varied ambulance images, including Gulf vehicles; (3) collect traffic data for Jeddah and fine-tune the
+forecaster with local inputs such as the Friday--Saturday weekend, prayer times and Ramadan; (4) route on a real road
+network (e.g.\ OpenStreetMap) with forecasts that advance along the trip; and (5) test signal priority in a traffic
+simulator such as SUMO before any field trial.
 
-Future work: (1) merge and evaluate Part 1's siren model on the Large-scale Emergency Siren \& Road Noise dataset;
-(2) train the camera model on more varied ambulance images, including Gulf vehicles; (3) collect or license traffic
-data for Jeddah and fine-tune the forecaster, adding local inputs such as the Friday--Saturday weekend, prayer times
-and Ramadan; (4) route on a real road network (e.g.\ OpenStreetMap) with forecasts that advance along the trip; and
-(5) test signal-priority control in a traffic simulator such as SUMO before any field trial.
-
-% =====================================================================
 \section*{Team Contributions}
-\addcontentsline{toc}{section}{Team Contributions}
-
-\begin{table}[h]
-\centering\small
-\rowcolors{2}{rowgrey}{white}
-\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\noindent
+\begin{tabularx}{\columnwidth}{@{}l Y@{}}
 \toprule
 \textbf{Member} & \textbf{Contribution} \\
 \midrule
-\OmarName  & Part 1: siren detector (CNN on mel spectrograms, siren vs.\ road noise). \\
-\OsamaName & Part 2: YOLOv8n emergency-vehicle detector, ONNX export and CPU timing, stand-in siren model, fusion rules,
-             demo scenarios, traffic-light simulation and alert screen. \\
-\AhmadName & Part 3: METR-LA data analysis and pipeline, LSTM, T-GCN, T-GCN v2 and MTGNN models, PEMS-BAY transfer test. \\
-\BaraaName & Part 4: model selection, sensor-network route advisor, Streamlit app and the project website. \\
+Omar & Part 1: siren detector (CNN on mel spectrograms). \\
+Osama & Part 2: YOLOv8n detector, ONNX export and CPU timing, stand-in siren model, fusion rules, demo scenarios,
+        traffic-light simulation, alert screen. \\
+Ahmad & Part 3: METR-LA analysis and pipeline; LSTM, T-GCN, T-GCN v2 and MTGNN models; PEMS-BAY transfer test. \\
+Al-Baraa & Part 4: model selection, route advisor, Streamlit app, project website. \\
 \bottomrule
 \end{tabularx}
-\end{table}
 
 \section*{Reproducibility}
-\addcontentsline{toc}{section}{Reproducibility}
-All code, trained weights, result tables and figures are in the GitHub repository
-\url{https://github.com/AhmadBaabod/SIREN}, with one folder per part:
-\begin{itemize}
-  \item \texttt{camera\_fusion/} (Part 2), \texttt{traffic\_predictor/} (Part 3),
-  \item \texttt{smart\_route\_advisor/} and \texttt{website/} (Part 4).
-\end{itemize}
-Each part's notebook runs from start to end on Google Colab or Kaggle and downloads its own data; trained weights are
-downloaded automatically, so the result tables can be reproduced without retraining.
+All code, trained weights, result tables and figures are in \url{https://github.com/AhmadBaabod/SIREN}, one folder
+per part. Each part's notebook runs end to end on Google Colab or Kaggle, downloads its own data and fetches trained
+weights automatically, so the tables can be reproduced without retraining.
 
-\printbibliography[heading=bibintoc,title={References}]
+\bibliography{references}
 
 \end{document}
