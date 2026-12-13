@@ -9,7 +9,7 @@
 
 % "preprint" = final camera-ready layout with page numbers (use "final" to drop them)
 \usepackage[preprint]{acl}
-\setlength\titlebox{7.6cm}   % room for four authors with IDs and emails
+\setlength\titlebox{3cm}   % title only; the team is listed on the title page
 
 \usepackage{times}
 \usepackage{latexsym}
@@ -47,18 +47,8 @@
 \title{SIREN: Smart Intersection Response \& Emergency Navigation\\[2pt]
 \large Detecting Emergency Vehicles, Forecasting Traffic, and Advising the Clearest Route}
 
-\author{
- \textbf{\OmarName} \quad \OmarID \\ \OmarEmail \\ Part 1: Siren detector
- \And
- \textbf{\OsamaName} \quad \OsamaID \\ \OsamaEmail \\ Part 2: Camera model and fusion
- \AND
- \textbf{\AhmadName} \quad \AhmadID \\ \AhmadEmail \\ Part 3: Traffic predictor
- \And
- \textbf{\BaraaName} \quad \BaraaID \\ \BaraaEmail \\ Part 4: Route advisor and website
- \AND
- \textbf{Effat College of Engineering, Effat University, Jeddah, Saudi Arabia} \\
- CS4085 Deep Learning \quad·\quad Instructor: Dr.~Naila Marir \quad·\quad December 2026
-}
+% Authors, IDs and emails are on the title page, so the paper heading shows the title only.
+\author{}
 
 % ---------- links (both checked to open without signing in) ----------
 \newcommand{\RepoURL}{https://github.com/AhmadBaabod/SIREN}
@@ -133,9 +123,7 @@ forecasts speed with a masked mean absolute error of 2.69\,mph at 15 minutes and
 the published MTGNN result and improving on DCRNN (2.77 / 3.15). Among changed routes in a preliminary survey, the
 forecast-based route was faster under the speeds actually recorded in 174 of 272 trips. All components are joined
 in a public bilingual website. The scenarios are simulated on recorded data; SIREN is a research prototype, not a
-deployed traffic service.\footnote{Code: \url{https://github.com/AhmadBaabod/SIREN}.
-Website: \url{https://ahmadbaabod.github.io/SIREN/website/}.
-Video: \url{https://drive.google.com/file/d/1bvYwGhcXJt8oKBmITtBxDSNEYQxoZ3cx/view?usp=sharing}.}
+deployed traffic service.
 \end{abstract}
 
 % =====================================================================
