@@ -7,5 +7,4 @@ Whole-project report covering all four parts, in the ACL two-column format
 **Open in Overleaf:** upload `SIREN_report_overleaf.zip` with New Project → Upload Project.
 Compiler: pdfLaTeX (default); the bibliography uses BibTeX with `acl_natbib`, which Overleaf runs automatically.
 
-**Fill in the red fields** at the top of `main.tex` (section "team details"): Omar's family name,
-student ID and university email. Each is one `\newcommand` line.
+Team names, student IDs and emails are set at the top of `main.tex` (section "team details").
