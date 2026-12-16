@@ -10,7 +10,7 @@ The user works on **Student 3 · Traffic Predictor** (`traffic_predictor/`).
 
 | Part | Owner | Models | Data | Target to compare |
 |---|---|---|---|---|
-| Siren detector (`detector/`, not merged yet) | Student 1 | CNN on mel spectrograms (siren vs noise) | Large-scale Emergency Siren & Road Noise | Asif 2022 (97% audio) |
+| Siren detector (`detector/`) + event log (`app/`) | Student 1 (Omar) | CNN on mel spectrograms (siren vs noise) | Large-scale Emergency Siren & Road Noise | Asif 2022 (97% audio) |
 | Camera model + fusion (`camera_fusion/`) | Student 2 (Osama, GitHub Osvr7) | YOLOv8n (images), camera/siren fusion rule, live alert screen | Roboflow Emergency Vehicle Detection v4 | Noor 2024 (YOLOv8 P 0.976 / R 0.958) |
 | Traffic predictor (`traffic_predictor/`) | Student 3 | LSTM baseline (time only) → GCN + GRU (T-GCN style) | METR-LA first, then PEMS-BAY | DCRNN: METR-LA MAE 2.77 @15 min, 3.15 @30 min (paper); 2.18 / 2.67 / 3.08 @5/15/30 (official README) |
 | Smart route advisor (`smart_route_advisor/`) | Student 4 | Model selection, NetworkX route advisor on MTGNN forecasts, Streamlit demo | METR-LA | — |
@@ -45,7 +45,8 @@ traffic_predictor/   Student 3 (this user)
   figures/                      plots for the report
 camera_fusion/       Student 2 (Osama): YOLOv8n camera model, camera/siren fusion, alert screen
 smart_route_advisor/ Student 4: route advisor + Streamlit demo, uses traffic_predictor's models
-<other parts>/       to be added later (e.g. detector, app)
+detector/            Student 1 (Omar): siren CNN, score_audio (detector/audio.py re-exports it for the alert screen)
+app/                 Student 1 (Omar): Streamlit alert event log
 ```
 
 ## METR-LA facts (from part A of the notebook)
