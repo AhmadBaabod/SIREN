@@ -19,7 +19,7 @@ Each part is a self-contained folder with its own notebook or code, data notes, 
 
 | Part | Folder | What it does | Status |
 |---|---|---|---|
-| 1 · Siren detector (Omar) | `detector/` (not merged yet) | CNN on mel spectrograms: siren vs. road noise | In progress. Until it is merged, the app uses a stand-in siren CNN from part 2. |
+| 1 · Siren detector + event log (Omar) | [`detector/`](detector/), [`app/`](app/) | CNN on mel spectrograms: siren vs. road noise; Streamlit alert event log | Done · [README](detector/README.md) · [event log](app/README.md). The alert screen uses this model. |
 | 2 · Camera + fusion (Osama Abutaha) | [`camera_fusion/`](camera_fusion/) | YOLOv8n emergency-vehicle detector, camera + siren fusion rule, alert screen, simulated traffic light, ONNX CPU speed | Done · [README](camera_fusion/README.md) · [notebook](camera_fusion/camera_fusion.ipynb) |
 | 3 · Traffic predictor (Ahmad Baabod) | [`traffic_predictor/`](traffic_predictor/) | LSTM baseline, GCN + GRU (T-GCN), DCRNN-style T-GCN v2 and MTGNN on METR-LA; zero-shot test on PEMS-BAY | Done · [README](traffic_predictor/README.md) · [notebook](traffic_predictor/traffic_predictor.ipynb) · [report](traffic_predictor/REPORT.md) |
 | 4 · Route advisor + website (AL-Baraa Mashaab) | [`smart_route_advisor/`](smart_route_advisor/), [`website/`](website/) | Model selection, NetworkX route advisor on MTGNN forecasts, Streamlit demo; the public website that joins all parts | Done · [route advisor](smart_route_advisor/README.md) · [website](website/README.md) |
