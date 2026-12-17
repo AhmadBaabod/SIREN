@@ -1,0 +1,9 @@
+{
+ "test": "Student 1 siren model (detector/audio_model.py) on all 8,732 UrbanSound8K clips (Hugging Face danavery/urbansound8K); middle 3 s of each clip, resampled to 22,050 Hz mono; threshold 0.5",
+ "run": "Google Colab CPU, 2026-12-17, detector/tools/eval_urbansound8k.py",
+ "all_clips": {"n": 8732, "sirens": 929, "accuracy": 0.600, "precision": 0.177, "recall": 0.752, "F1": 0.286},
+ "balanced_mean_of_20": {"accuracy": 0.667, "precision": 0.642, "recall": 0.752, "F1": 0.693},
+ "roc_auc_all": 0.766,
+ "confusion": {"tn": 4543, "fp": 3260, "fn": 230, "tp": 699},
+ "flagged_as_siren_per_class": {"air_conditioner": 0.140, "car_horn": 0.790, "children_playing": 0.679, "dog_bark": 0.810, "drilling": 0.193, "engine_idling": 0.093, "gun_shot": 0.262, "jackhammer": 0.192, "siren": 0.752, "street_music": 0.716}
+}
