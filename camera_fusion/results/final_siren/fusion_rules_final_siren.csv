@@ -1,0 +1,4 @@
+rule,ambulance_clips_caught,recall,false_alarms,no_ambulance_minutes,false_alarms_per_min,mean_time_to_alert_s
+either,2/2,1.0,2,0.5,4.0,0.4
+both,0/2,0.0,0,0.5,0.0,
+smart,2/2,1.0,1,0.5,2.0,2.8

@@ -1,0 +1,13 @@
+rule,case,ambulance,duration_s,alert_switch_ons,first_alert_s,alert_on_share
+either,1_seen_and_heard,True,15.0,3,0.4,0.8
+either,2_heard_hidden,True,15.0,3,0.4,0.733
+either,3_normal_traffic,False,15.0,1,3.2,0.067
+either,4_white_van,False,15.0,1,0.2,0.267
+both,1_seen_and_heard,True,15.0,0,,0.0
+both,2_heard_hidden,True,15.0,0,,0.0
+both,3_normal_traffic,False,15.0,0,,0.0
+both,4_white_van,False,15.0,0,,0.0
+smart,1_seen_and_heard,True,15.0,1,2.8,0.56
+smart,2_heard_hidden,True,15.0,1,2.8,0.547
+smart,3_normal_traffic,False,15.0,0,,0.0
+smart,4_white_van,False,15.0,1,0.4,0.12

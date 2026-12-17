@@ -1,0 +1,69 @@
+{
+ "checks_per_run": 300,
+ "runs": [
+  {
+   "camera_ms": {
+    "median": 38.5,
+    "mean": 38.8,
+    "p95": 48.3
+   },
+   "siren_ms": {
+    "median": 9.3,
+    "mean": 9.3,
+    "p95": 11.8
+   },
+   "full_check_ms": {
+    "median": 48.1,
+    "mean": 48.1,
+    "p95": 58.9
+   },
+   "camera_only_fps": 25.9,
+   "full_checks_per_s": 20.8
+  },
+  {
+   "camera_ms": {
+    "median": 34.8,
+    "mean": 36.6,
+    "p95": 48.4
+   },
+   "siren_ms": {
+    "median": 8.5,
+    "mean": 9.0,
+    "p95": 12.0
+   },
+   "full_check_ms": {
+    "median": 43.3,
+    "mean": 45.6,
+    "p95": 59.8
+   },
+   "camera_only_fps": 28.8,
+   "full_checks_per_s": 23.1
+  },
+  {
+   "camera_ms": {
+    "median": 35.5,
+    "mean": 38.2,
+    "p95": 49.7
+   },
+   "siren_ms": {
+    "median": 8.8,
+    "mean": 9.1,
+    "p95": 11.7
+   },
+   "full_check_ms": {
+    "median": 44.2,
+    "mean": 47.3,
+    "p95": 60.5
+   },
+   "camera_only_fps": 28.2,
+   "full_checks_per_s": 22.6
+  }
+ ],
+ "cpu_cores": 2,
+ "full_check_median_ms_range": [
+  43.3,
+  48.1
+ ],
+ "note": "one check = camera on 1 frame + siren on last 3 s + smart fusion; the system needs 5 checks/s (every 3rd frame of 15 fps video); video decoding and audio extraction not included",
+ "cpu": "x86_64"
+}
