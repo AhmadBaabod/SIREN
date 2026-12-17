@@ -34,14 +34,15 @@ One table per part, as the brief asks: the key paper's result, our baseline and 
 | | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
 | Asif et al. 2022 (MLP, Large-scale Emergency Siren & Road Noise) | 0.97 | – | – | – |
+| Part 1 CNN · own test split (Large-scale Emergency Siren & Road Noise; from Student 1's training run) | 0.9792 | 0.9642 | 0.9933 | 0.9785 |
+| Part 1 CNN · sireNNet, all 1,675 clips (1,254 sirens, 421 traffic; new data) | 0.9690 | 0.9847 | 0.9737 | 0.9791 |
 | Part 1 CNN · UrbanSound8K, all 8,732 street clips (929 sirens; out of domain) | 0.600 | 0.177 | 0.752 | 0.286 |
 | Part 1 CNN · UrbanSound8K, balanced 929 sirens + 929 others (mean of 20) | 0.667 | 0.642 | 0.752 | 0.693 |
 | Part 1 CNN · ESC-50 fold 5, all 400 clips (8 sirens; out of domain) | 0.468 | 0.036 | 1.000 | 0.070 |
 | Part 1 CNN · ESC-50 fold 5, balanced 8 sirens + 8 others (mean of 50) | 0.740 | 0.668 | 1.000 | 0.798 |
-| Part 1 CNN · own test split (Large-scale Emergency Siren & Road Noise) | to be added by Student 1 | | | |
 
-On real street recordings the siren model finds 75% of the sirens but also flags 79% of car horns, 81% of dog barks
-and 72% of street music (it was trained on sirens vs. road noise only). ESC-50 is a different dataset, so this is not comparable with Asif et al. ([details](detector/README.md)).
+The siren model scores F1 0.98 on sirens vs. traffic noise (its own test split and the new sireNNet dataset), but on real street recordings it finds 75% of the sirens and also flags 79% of car horns, 81% of dog barks
+and 72% of street music (it was trained on sirens vs. road noise only). Only the own-test-split row is comparable with Asif et al.; the others are different datasets. ([details](detector/README.md)).
 
 **Camera model** (YOLOv8n, 416 px)
 
