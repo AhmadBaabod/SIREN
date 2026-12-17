@@ -43,8 +43,8 @@ microphone at the junction can raise an early and reliable alert. SIREN fuses a 
 a convolutional siren classifier through a simple ``smart'' rule (trust a confident siren; otherwise require camera
 support) and a two-of-three temporal filter. The camera model reaches precision 0.966 and recall 0.816 on the Roboflow
 Emergency Vehicle test set, but on an unseen Bahrain dataset it finds only about 35\% of the emergency vehicles and
-misses about 65\%. The siren model detects all 8 sirens of the ESC-50 test fold, but also flags 213 of 392 other
-sounds. The fusion test is small: 4 clips of 15\,s, 2 with an ambulance and 2 without. On these clips the smart rule
+misses about 65\%. On 8,732 real street recordings (UrbanSound8K) the siren model finds 75\% of the sirens but also
+flags most car horns (79\%) and street music (72\%). The fusion test is small: 4 clips of 15\,s, 2 with an ambulance and 2 without. On these clips the smart rule
 detects both ambulances, 2.8\,s after the start of the clip, and raises 1 false alarm (a white van) in 0.5 minutes of
 video without an ambulance. The whole detector (camera, siren and fusion) needs 43--48\,ms per check on a two-core CPU. As
 a secondary part, a route advisor driven by an MTGNN traffic forecast chose a faster route in 174 of 272 changed routes,
@@ -148,6 +148,7 @@ three-state signal controller (normal, priority, hold for 10\,s). The alert can 
 \textbf{Part} & \textbf{Dataset} & \textbf{Use} \\
 \midrule
 Siren  & Emergency sirens and road noise~\cite{asif2022siren} & training \\
+Siren  & UrbanSound8K~\cite{salamon2014urban} (8,732 clips, 929 sirens) & out-of-domain test \\
 Siren  & ESC-50, fold 5~\cite{piczak2015esc} (400 clips, 8 sirens) & out-of-domain test \\
 Camera & Roboflow Emergency Vehicle Detection v4 & train / val / test \\
 Camera & Univ.\ of Bahrain Emergency Vehicles v6 & out-of-domain test \\
@@ -182,8 +183,8 @@ With camera score $c$ and siren score $s$ we compare three rules:
 \end{itemize}
 The smart rule trusts a confident siren on its own, because a siren is heard before the vehicle is seen, but needs the
 camera's support when the siren is uncertain. A decision becomes an alert only when at least two of the last three
-checks agree. The rule and its thresholds were chosen earlier on the same four clips with a temporary siren model, and
-were not changed for the final siren model; a test on new clips is still needed (Section~\ref{sec:limits}).
+checks agree. The thresholds were set during development on the four demonstration clips and frozen before the siren
+model was evaluated; they were not tuned on its results. A test on new clips is still needed (Section~\ref{sec:limits}).
 
 \subsection{Stream metrics}
 A clip with an ambulance counts as \emph{detected} if an alert is raised. \emph{Time to alert} is the time of the first
@@ -226,25 +227,30 @@ confidence 0.69); the other emergency vehicles, including the large yellow fire 
 
 \subsection{Siren model}
 \begin{table}[t]
-\caption{Siren model on ESC-50 fold 5 (out of domain, threshold 0.5)}
+\caption{Siren model on two datasets it never saw (threshold 0.5). Balanced: all sirens plus the same number of random
+other clips, mean of 20 (UrbanSound8K) or 50 (ESC-50) draws}
 \label{tab:siren}
 \centering\footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
 \textbf{Test} & \textbf{Acc.} & \textbf{P} & \textbf{R} & \textbf{F1} \\
 \midrule
-All 400 clips (8 sirens) & 0.468 & 0.036 & 1.000 & 0.070 \\
-Balanced: 8 sirens + 8 others (mean of 50) & 0.740 & 0.668 & 1.000 & 0.798 \\
+UrbanSound8K, all 8,732 clips (929 sirens) & 0.600 & 0.177 & 0.752 & 0.286 \\
+UrbanSound8K, balanced & 0.667 & 0.642 & 0.752 & 0.693 \\
+ESC-50 fold 5, all 400 clips (8 sirens) & 0.468 & 0.036 & 1.000 & 0.070 \\
+ESC-50 fold 5, balanced & 0.740 & 0.668 & 1.000 & 0.798 \\
 \bottomrule
 \end{tabular}
 \end{table}
-We tested the siren model on ESC-50 fold 5~\cite{piczak2015esc}, 400 everyday sounds that it never saw, scoring the
-middle 3\,s of each clip (Table~\ref{tab:siren}). It finds all 8 sirens (recall 1.0) but also flags 213 of the 392 other
-sounds. Six classes, among them clock alarms, roosters, crying babies and dogs, score higher on average than sirens. The
-model was trained to separate sirens from road noise only, so it treats most loud tonal sounds as sirens. At a junction
-the background is mostly road noise, which is why it behaves better on the traffic clips; it is also why the camera is
-needed.
+We tested the siren model on two public datasets that it never saw, scoring the middle 3\,s of each clip
+(Table~\ref{tab:siren}). UrbanSound8K~\cite{salamon2014urban} has 8,732 street recordings in ten classes, 929 of them
+sirens. The model finds 75\% of the sirens (699 of 929; ROC-AUC 0.77), but it also flags 79\% of car horns, 81\% of dog
+barks, 72\% of street music and 68\% of children playing, while it rejects most engine idling (9\% flagged) and air
+conditioners (14\%). On ESC-50 fold 5~\cite{piczak2015esc} it finds all 8 sirens but flags 213 of the 392 other sounds.
+The model was trained to separate sirens from road noise only, so it treats most loud or tonal sounds as sirens. These
+results show that sound alone is not reliable enough to switch a traffic light, which is the reason for fusing it with
+the camera.
 
 \subsection{Fusion}
 \begin{figure*}[t]
@@ -276,8 +282,7 @@ clip. The \emph{both} rule never alerts, because the camera never scores the amb
 hidden in clip (b) and small in clip (a)). The \emph{smart} rule detects both ambulances 2.8\,s after the start of the
 clip and stays quiet in normal traffic, but raises one false alarm on the white van. This happens at the very start of
 the clip, when the audio window is still shorter than 3\,s and the siren score sits near 0.5, while the camera scores the
-van about 0.8. An earlier version of this work, which used a temporary siren model trained on ESC-50, reported no false
-alarm and a 3.8-s alert; the numbers above are for the final siren model.
+van about 0.8.
 
 \subsection{Speed of the whole detector}
 \begin{table}[t]
@@ -344,7 +349,8 @@ score over the threshold. The main limitations are:
 demonstration, not a benchmark. A test on many new clips with fixed thresholds is needed.
 \item \textbf{Simulated clips.} The clips are still images with mixed-in sound, not real junction video.
 \item \textbf{Domain shift.} The camera finds only about 35\% of the emergency vehicles in the Bahrain data, and the
-siren model flags about half of non-siren everyday sounds.
+siren model finds 75\% of real street sirens but flags most car horns, dog barks and street music. Its accuracy on a
+held-out part of its own training dataset is not reported here.
 \item \textbf{Start-up effect.} During the first 3\,s the audio window is incomplete; the white-van false alarm occurs
 in this period.
 \item \textbf{Single runs and benchmark data.} Each model was trained once; the traffic data are Los Angeles freeway
@@ -356,9 +362,10 @@ sensors from 2012, not signalised city roads.
 SIREN fuses a lightweight camera model and siren model with a simple rule and runs the whole detector at 21--23
 checks per second on a two-core CPU. On four demonstration clips the smart rule detected both ambulances 2.8\,s after
 the clip start and raised one false alarm in 0.5 minutes of video without an ambulance. Out-of-domain tests show the
-real weaknesses: the camera misses about 65\% of emergency vehicles in a new country, and the siren model confuses
-other loud sounds with sirens. Next steps are a larger test on new clips with fixed thresholds, comparing sound only,
-camera only and both fusion rules; training with local Gulf ambulances and with everyday non-siren sounds; and ignoring
+real weaknesses: the camera misses about 65\% of emergency vehicles in a new country, and the siren model finds 75\%
+of real street sirens but confuses car horns, dogs and street music with sirens. Next steps are a larger test on new clips with fixed thresholds, comparing sound only,
+camera only and both fusion rules; training the camera with local Gulf ambulances and the siren model with horns, music and other street sounds as
+negatives; and ignoring
 or down-weighting the incomplete first audio window.
 
 \section*{Acknowledgment}
@@ -423,6 +430,10 @@ Management (CIKM)}, 2023, doi: 10.1145/3583780.3615160.
 \bibitem{piczak2015esc}
 K.~J.~Piczak, ``ESC: Dataset for environmental sound classification,'' in \emph{Proc. 23rd ACM Int. Conf. Multimedia},
 2015, pp.~1015--1018.
+
+\bibitem{salamon2014urban}
+J.~Salamon, C.~Jacoby, and J.~P.~Bello, ``A dataset and taxonomy for urban sound research,'' in \emph{Proc. 22nd ACM
+Int. Conf. Multimedia}, 2014, doi: 10.1145/2647868.2655045.
 
 \bibitem{jocher2023yolov8}
 G.~Jocher, A.~Chaurasia, and J.~Qiu, ``Ultralytics YOLOv8,'' 2023. [Online]. Available:
