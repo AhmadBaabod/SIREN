@@ -354,26 +354,26 @@ input[type=range]{accent-color:#7b1e3a;width:100%;min-height:44px}
 <h2 data-t="res.h">Results: strong on the test sets, honest about the gaps</h2>
 <div class="res">
 <article><h3>Camera detector</h3><span class="who">Part 2 · Osama Abutaha</span>
-<div class="figs"><div><b>0.889</b><span>mAP@0.5, Roboflow test</span></div><div><b>17.7</b><span>frames/s on a 2-core CPU</span></div><div><b>2.1%</b><span>look-alikes flagged (4/194)</span></div></div>
-<p>F1 by test set. The Bahrain images were never seen in training, and the model misses most Gulf ambulances there.</p><div class="bars" id="b-cam"></div>
+<div class="figs"><div><b>0.889</b><span>mAP@0.5, Roboflow test</span></div><div><b>0.35</b><span>recall on unseen Bahrain data</span></div><div><b>2.1%</b><span>look-alikes flagged (4/194)</span></div></div>
+<p>F1 by test set. The Bahrain images were never seen in training: the model finds only about 35% of the emergency vehicles there and misses about 65%.</p><div class="bars" id="b-cam"></div>
 <p class="note">Noor et al. used different images, so it is a reference, not a head-to-head comparison.</p></article>
 <article><h3>Fusion rule</h3><span class="who">Part 2 · Osama Abutaha</span>
-<div class="figs"><div><b>0</b><span>missed alerts</span></div><div><b>0</b><span>false alarms</span></div><div><b>3.8 s</b><span>mean time to alert</span></div></div>
-<p>False alarms per minute on four 15-second demo clips. The smart rule caught the hidden vehicle by its siren and ignored a white van the camera scored about 0.8.</p><div class="bars" id="b-fus"></div>
-<p class="note">The "both" rule had no false alarms but missed 2 alerts. Demo clips are simulated scenes.</p></article>
+<div class="figs"><div><b>2/2</b><span>ambulance clips detected</span></div><div><b>1</b><span>false alarm in 0.5 min (white van)</span></div><div><b>2.8 s</b><span>time to alert</span></div></div>
+<p>False alarms per minute on four 15-second demo clips (2 with an ambulance, 2 without; 0.5 minutes without an ambulance). With Student 1's siren model the smart rule caught both ambulances, including the hidden one, and stayed quiet in normal traffic, but raised one false alarm on the white van, which the camera scored about 0.8.</p><div class="bars" id="b-fus"></div>
+<p class="note">"Either" raised 2 false alarms (4.0 per minute); "both" missed both ambulances. Four clips are a demonstration, not a benchmark, and the clips are simulated scenes. The whole detector (camera + siren + fusion) takes 43–48 ms per check on a 2-core CPU (median, 3 runs).</p></article>
 <article><h3>Siren detector</h3><span class="who">Part 1 · Omar</span>
-<p>Omar's CNN on mel spectrograms (Large-scale Emergency Siren &amp; Road Noise data, reference target about 97% from Asif et al. 2022) is in progress and not merged yet. It plugs into the fusion through <code>score_audio(window)</code>.</p>
-<div class="figs"><div><b>0.875</b><span>stand-in recall, clean sirens</span></div><div><b>0.882</b><span>stand-in F1, noisy mix</span></div></div>
-<p class="note">These numbers are from a stand-in ESC-50 model used by Part 2, not from Omar's model.</p></article>
+<p>Omar's CNN on mel spectrograms, trained on the Large-scale Emergency Siren &amp; Road Noise data (Asif et al. 2022 report about 97%). Tested on ESC-50 fold 5, 400 everyday sounds it never saw, it finds every siren but also flags many other loud sounds.</p>
+<div class="figs"><div><b>8/8</b><span>sirens found (recall 1.0)</span></div><div><b>213/392</b><span>other sounds flagged</span></div><div><b>0.798</b><span>F1, balanced test</span></div></div>
+<p class="note">Out-of-domain test (ESC-50). This is why the camera is needed.</p></article>
 <article><h3>Traffic forecasting</h3><span class="who">Part 3 · Ahmad Baabod</span>
 <div class="figs"><div><b>2.69</b><span>mph error, 15 min ahead</span></div><div><b>3.05</b><span>at 30 min</span></div><div><b>207</b><span>sensors, METR-LA</span></div></div>
-<p>Test masked MAE at 15 minutes (lower is better). MTGNN matches its paper and beats DCRNN.</p><div class="bars" id="b-mae"></div></article>
+<p>Test masked MAE at 15 minutes (lower is better). Our MTGNN (one run) reaches the error its paper reports and is better than DCRNN; newer models such as STAEformer (2.65) are better.</p><div class="bars" id="b-mae"></div></article>
 <article><h3>Route advisor</h3><span class="who">Part 4 · AL-Baraa Mashaab</span>
-<div class="figs"><div><b>64%</b><span>changed routes faster (174/272)</span></div><div><b>1,515</b><span>sensor links</span></div><div><b>221</b><span>tests pass</span></div></div>
-<p>When MTGNN chose a different route, it was faster under the speeds recorded 15 minutes later in 174 of 272 cases. The median gain is small (0.04 min) and the test covers only 5 time windows, so this is preliminary.</p><div class="bars" id="b-route"></div></article>
+<div class="figs"><div><b>34.8%</b><span>of all 500 pairs faster (174)</span></div><div><b>1,515</b><span>sensor links</span></div><div><b>221</b><span>tests pass</span></div></div>
+<p>When MTGNN chose a different route, it was faster under the speeds recorded 15 minutes later in 174 of 272 cases (64% of changed routes, 34.8% of all 500 pairs). The median gain is only 0.038 min (2.3 s) and the test covers only 5 time windows, so the gain is small.</p><div class="bars" id="b-route"></div></article>
 <article><h3>What it can't do yet</h3><span class="who">Whole team</span>
-<p>Traffic data is recorded, not live, and routes run between sensors, not GPS streets. The camera model misses most Gulf ambulances (Bahrain recall 0.35). The siren model is a stand-in until Part 1 is merged. The traffic light is simulated. The routing test is small.</p>
-<p><b style="color:var(--ink)">Next:</b> merge the siren detector, build the team app that joins every part on one screen, and retrain the camera with Gulf ambulance images.</p></article>
+<p>Traffic data is recorded, not live, and routes run between sensors, not GPS streets. The camera model misses most Gulf ambulances (Bahrain recall 0.35). The siren model flags many non-siren sounds, the fusion test has only 4 clips, and the smart rule raised one false alarm on the white van. The traffic light is simulated. The routing test is small.</p>
+<p><b style="color:var(--ink)">Next:</b> test the fusion on about 40 new clips with fixed thresholds, retrain the camera with Gulf ambulance images, and train the siren model with everyday non-siren sounds.</p></article>
 </div>
 </div></section>
 
@@ -431,12 +431,12 @@ footer p{margin:0;width:100%;font-size:14px;color:#e9b3c1}
 {
 // ---------- static content ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const team=[["Student 1","Omar","Siren detector","siren model (not merged)","wip","In progress"],["Student 2","Osama Abutaha","Camera model and fusion","camera_fusion/","ok","Merged"],["Student 3","Ahmad Baabod","Traffic forecasting","traffic_predictor/","ok","Merged"],["Student 4","AL-Baraa Mashaab","Route advisor and app","smart_route_advisor/","ok","Merged"]];
+const team=[["Student 1","Omar","Siren detector","detector/ · app/","ok","Merged"],["Student 2","Osama Abutaha","Camera model and fusion","camera_fusion/","ok","Merged"],["Student 3","Ahmad Baabod","Traffic forecasting","traffic_predictor/","ok","Merged"],["Student 4","AL-Baraa Mashaab","Route advisor and app","smart_route_advisor/","ok","Merged"]];
 document.getElementById('cards').innerHTML=team.map(t=>`<div class="card"><span class="n">${t[0]}</span><h3>${t[1]}</h3><p class="part">${t[2]}</p><code>${t[3]}</code><span class="tag ${t[4]}">${t[5]}</span></div>`).join('');
 const bars=(id,rows,max,fmt)=>{document.getElementById(id).innerHTML=rows.map(r=>`<div class="bar${r[2]?' hi':''}"><span>${r[0]}</span><i><s style="width:${(r[1]/max*100).toFixed(1)}%"></s></i><em>${fmt(r[1])}</em></div>`).join('')};
 const f2=v=>v.toFixed(2),f3=v=>v.toFixed(3);
 bars('b-cam',[["Noor et al. 2024",0.967],["Ours, Roboflow test",0.885,1],["Ours, Bahrain",0.441],["Bahrain, ambulance only",0.341]],1,f3);
-bars('b-fus',[["Either sensor",4.05],["Both sensors",0],["Smart rule",0,1]],4.05,f2);
+bars('b-fus',[["Either sensor",4.0],["Both sensors",0],["Smart rule",2.0,1]],4.0,f2);
 bars('b-mae',[["Repeat last reading",3.50],["T-GCN",3.45],["LSTM",3.01],["DCRNN paper",2.77],["T-GCN v2",2.74],["MTGNN",2.69,1]],3.5,f2);
 bars('b-route',[["MTGNN route faster",174,1],["MTGNN route not faster",98]],272,v=>String(v));
 const cmds=[["Route advisor app (smart_route_advisor/)","streamlit run app.py"],["Route advisor tests (smart_route_advisor/)","python -m pytest tests -q"],["Camera + fusion alert screen (camera_fusion/)","streamlit run app/alert_screen.py"],["Traffic forecasting (traffic_predictor/)","Open traffic_predictor.ipynb in Colab and run it top to bottom"]];
@@ -658,7 +658,7 @@ async function initLive(){
 }
 function lvReset(){lvLast=-1;lvPrev=false;lvLog=[];lvRoute=null;lvCur=null;lvSm=new Smoother();lvTL=new Light();lvLastT=-1;lvPlan(false);lvRender()}
 function pickClip(n){lvMode='replay';lvClip=n;const v=$('lv-v');v.src='clips/'+n+'.mp4';v.load();for(const b of $('lv-clips').querySelectorAll('button[data-c]'))b.classList.toggle('on',b.dataset.c===n);
- $('lv-src').textContent=tr('Replay of our real pipeline: YOLOv8n ONNX boxes, the stand-in siren CNN and the smart fusion rule were run on this clip, every 3rd frame, and are shown in sync with the video.','إعادة تشغيل لخط المعالجة الحقيقي: تم تشغيل YOLOv8n ONNX ونموذج الصفارة البديل وقاعدة الدمج الذكية على هذا المقطع، كل ثالث إطار، وتظهر النتائج متزامنة مع الفيديو.');lvReset()}
+ $('lv-src').textContent=tr('Replay of our real pipeline: YOLOv8n ONNX boxes, the Part 1 siren CNN and the smart fusion rule were run on this clip, every 3rd frame, and are shown in sync with the video.','إعادة تشغيل لخط المعالجة الحقيقي: تم تشغيل YOLOv8n ONNX ونموذج الصفارة (الجزء الأول) وقاعدة الدمج الذكية على هذا المقطع، كل ثالث إطار، وتظهر النتائج متزامنة مع الفيديو.');lvReset()}
 function lvTick(){const v=$('lv-v');lvLoop=!v.paused&&!v.ended;
  if(lvMode==='replay'&&L&&lvClip){const S=L[lvClip].steps,t=v.currentTime;let k=lvLast;while(k+1<S.length&&S[k+1][0]<=t+1e-6)k++;
   if(k<lvLast){lvReset();k=-1;while(k+1<S.length&&S[k+1][0]<=t+1e-6)k++}
