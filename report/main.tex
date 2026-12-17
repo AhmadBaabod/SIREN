@@ -43,7 +43,8 @@ microphone at the junction can raise an early and reliable alert. SIREN fuses a 
 a convolutional siren classifier through a simple ``smart'' rule (trust a confident siren; otherwise require camera
 support) and a two-of-three temporal filter. The camera model reaches precision 0.966 and recall 0.816 on the Roboflow
 Emergency Vehicle test set, but on an unseen Bahrain dataset it finds only about 35\% of the emergency vehicles and
-misses about 65\%. On 8,732 real street recordings (UrbanSound8K) the siren model finds 75\% of the sirens but also
+misses about 65\%. The siren model separates sirens from traffic noise well (F1 0.979 on its own test split and 0.979
+on the unseen sireNNet dataset), but on 8,732 real street recordings (UrbanSound8K) it finds 75\% of the sirens and also
 flags most car horns (79\%) and street music (72\%). The fusion test is small: 4 clips of 15\,s, 2 with an ambulance and 2 without. On these clips the smart rule
 detects both ambulances, 2.8\,s after the start of the clip, and raises 1 false alarm (a white van) in 0.5 minutes of
 video without an ambulance. The whole detector (camera, siren and fusion) needs 43--48\,ms per check on a two-core CPU. As
@@ -74,7 +75,7 @@ Our contributions are:
 \begin{enumerate}
 \item A late-fusion rule with a two-of-three temporal filter that combines a YOLOv8n camera model and a log-mel CNN
 siren model, compared with an ``either'' and a ``both'' rule on the same clips.
-\item An honest evaluation: in-domain and out-of-domain camera tests, an out-of-domain siren test, stream-level time to
+\item An honest evaluation: in-domain and out-of-domain camera tests, in-domain and out-of-domain siren tests, stream-level time to
 alert and false alarms, and the cost of the whole detector on a two-core CPU.
 \item A short study of what an alert can trigger next: a traffic forecaster and a route advisor on the METR-LA
 benchmark.
@@ -148,6 +149,7 @@ three-state signal controller (normal, priority, hold for 10\,s). The alert can 
 \textbf{Part} & \textbf{Dataset} & \textbf{Use} \\
 \midrule
 Siren  & Emergency sirens and road noise~\cite{asif2022siren} & training \\
+Siren  & sireNNet~\cite{shah2023sirennet} (1,675 clips, 1,254 sirens) & new-data test \\
 Siren  & UrbanSound8K~\cite{salamon2014urban} (8,732 clips, 929 sirens) & out-of-domain test \\
 Siren  & ESC-50, fold 5~\cite{piczak2015esc} (400 clips, 8 sirens) & out-of-domain test \\
 Camera & Roboflow Emergency Vehicle Detection v4 & train / val / test \\
@@ -227,14 +229,17 @@ confidence 0.69); the other emergency vehicles, including the large yellow fire 
 
 \subsection{Siren model}
 \begin{table}[t]
-\caption{Siren model on two datasets it never saw (threshold 0.5). Balanced: all sirens plus the same number of random
-other clips, mean of 20 (UrbanSound8K) or 50 (ESC-50) draws}
+\caption{Siren model (threshold 0.5): its own test split, a new siren dataset, and two street-sound datasets it never
+saw. Balanced: all sirens plus the same number of random other clips, mean of 20 (UrbanSound8K) or 50 (ESC-50) draws}
 \label{tab:siren}
 \centering\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}l c c c c@{}}
 \toprule
 \textbf{Test} & \textbf{Acc.} & \textbf{P} & \textbf{R} & \textbf{F1} \\
+\midrule
+Own test split (sirens vs.\ road noise)~\cite{asif2022siren} & 0.979 & 0.964 & 0.993 & 0.979 \\
+sireNNet, all 1,675 clips (1,254 sirens) & 0.969 & 0.985 & 0.974 & 0.979 \\
 \midrule
 UrbanSound8K, all 8,732 clips (929 sirens) & 0.600 & 0.177 & 0.752 & 0.286 \\
 UrbanSound8K, balanced & 0.667 & 0.642 & 0.752 & 0.693 \\
@@ -243,12 +248,17 @@ ESC-50 fold 5, balanced & 0.740 & 0.668 & 1.000 & 0.798 \\
 \bottomrule
 \end{tabular}
 \end{table}
-We tested the siren model on two public datasets that it never saw, scoring the middle 3\,s of each clip
-(Table~\ref{tab:siren}). UrbanSound8K~\cite{salamon2014urban} has 8,732 street recordings in ten classes, 929 of them
+Table~\ref{tab:siren} gives the siren model on four test sets. On the held-out test split of its own training dataset
+it reaches F1 0.979 (recall 0.993). On sireNNet~\cite{shah2023sirennet}, a separate dataset of ambulance, police and
+fire-truck sirens and traffic noise collected from the internet, it reaches almost the same score (F1 0.979). Both test
+sets contain only sirens and traffic noise, the two kinds of sound the model was trained on. We then tested two
+street-sound datasets that it never saw, scoring the middle 3\,s of each clip. UrbanSound8K~\cite{salamon2014urban} has 8,732 street recordings in ten classes, 929 of them
 sirens. The model finds 75\% of the sirens (699 of 929; ROC-AUC 0.77), but it also flags 79\% of car horns, 81\% of dog
 barks, 72\% of street music and 68\% of children playing, while it rejects most engine idling (9\% flagged) and air
 conditioners (14\%). On ESC-50 fold 5~\cite{piczak2015esc} it finds all 8 sirens but flags 213 of the 392 other sounds.
-The model was trained to separate sirens from road noise only, so it treats most loud or tonal sounds as sirens. These
+(Averaged over the ten official UrbanSound8K folds instead of pooled, the scores are 0.596 / 0.172 / 0.736 / 0.276.)
+The model was trained to separate sirens from road noise only, so it separates those two very well but treats most
+other loud or tonal sounds as sirens. These
 results show that sound alone is not reliable enough to switch a traffic light, which is the reason for fusing it with
 the camera.
 
@@ -349,8 +359,8 @@ score over the threshold. The main limitations are:
 demonstration, not a benchmark. A test on many new clips with fixed thresholds is needed.
 \item \textbf{Simulated clips.} The clips are still images with mixed-in sound, not real junction video.
 \item \textbf{Domain shift.} The camera finds only about 35\% of the emergency vehicles in the Bahrain data, and the
-siren model finds 75\% of real street sirens but flags most car horns, dog barks and street music. Its accuracy on a
-held-out part of its own training dataset is not reported here.
+siren model finds 75\% of real street sirens but flags most car horns, dog barks and street music. Its F1 of 0.979 on sirens versus
+traffic noise does not carry over to real streets (0.286).
 \item \textbf{Start-up effect.} During the first 3\,s the audio window is incomplete; the white-van false alarm occurs
 in this period.
 \item \textbf{Single runs and benchmark data.} Each model was trained once; the traffic data are Los Angeles freeway
@@ -362,7 +372,7 @@ sensors from 2012, not signalised city roads.
 SIREN fuses a lightweight camera model and siren model with a simple rule and runs the whole detector at 21--23
 checks per second on a two-core CPU. On four demonstration clips the smart rule detected both ambulances 2.8\,s after
 the clip start and raised one false alarm in 0.5 minutes of video without an ambulance. Out-of-domain tests show the
-real weaknesses: the camera misses about 65\% of emergency vehicles in a new country, and the siren model finds 75\%
+real weaknesses: the camera misses about 65\% of emergency vehicles in a new country, and the siren model, near perfect on sirens versus traffic noise, finds 75\%
 of real street sirens but confuses car horns, dogs and street music with sirens. Next steps are a larger test on new clips with fixed thresholds, comparing sound only,
 camera only and both fusion rules; training the camera with local Gulf ambulances and the siren model with horns, music and other street sounds as
 negatives; and ignoring
@@ -426,6 +436,10 @@ pp.~753--763.
 H.~Liu, Z.~Dong, R.~Jiang, J.~Deng, J.~Deng, Q.~Chen, and X.~Song, ``STAEformer: Spatio-temporal adaptive embedding
 makes vanilla transformer SOTA for traffic forecasting,'' in \emph{Proc. 32nd ACM Int. Conf. Information and Knowledge
 Management (CIKM)}, 2023, doi: 10.1145/3583780.3615160.
+
+\bibitem{shah2023sirennet}
+A.~Shah and A.~Singh, ``sireNNet: Emergency vehicle siren classification dataset for urban applications,'' Mendeley
+Data, v1, 2023, doi: 10.17632/j4ydzzv4kb.1.
 
 \bibitem{piczak2015esc}
 K.~J.~Piczak, ``ESC: Dataset for environmental sound classification,'' in \emph{Proc. 23rd ACM Int. Conf. Multimedia},
