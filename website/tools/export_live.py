@@ -6,7 +6,10 @@ WEB=os.path.join(REPO,'website')
 import os, sys, json, subprocess, numpy as np, cv2
 PART=REPO+'/camera_fusion'; sys.path.insert(0,PART)
 from detector.camera import detect_boxes, fuse, AlertSmoother, TrafficLight
-from detector.audio_siren_esc50 import score_audio
+import importlib.util
+# Student 1's final siren model (detector/audio.py re-exports score_audio from detector/audio_model.py)
+_spec=importlib.util.spec_from_file_location('student1_siren_audio',os.path.join(REPO,'detector','audio.py'))
+_mod=importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod); score_audio=_mod.score_audio
 from scipy.io import wavfile
 SR,STEP,WIN=22050,3,22050*3
 out={}
@@ -28,5 +31,5 @@ for name in ['1_seen_and_heard','2_heard_hidden','3_normal_traffic','4_white_van
     cap.release()
     out[name]={'fps':fps,'w':640,'h':480,'steps':steps}
     a=[s for s in steps if s[4]]; print(name,len(steps),'alert steps',len(a),'first',a[0][0] if a else None, 'max cam',max(s[1] for s in steps),'max siren',max(s[2] for s in steps))
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',path,'-c:v','libx264','-crf','23','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',WEB+f'/clips/{name}.mp4'],check=True)
+    if not os.path.exists(WEB+f'/clips/{name}.mp4'): subprocess.run(['ffmpeg','-y','-loglevel','error','-i',path,'-c:v','libx264','-crf','23','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','96k','-movflags','+faststart',WEB+f'/clips/{name}.mp4'],check=True)
 json.dump(out,open(WEB+'/live.json','w'),separators=(',',':'))
