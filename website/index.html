@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SIREN project</title>
-<meta name="claude:search" content="SIREN website: a student deep learning project for emergency vehicles, with a live intersection console that plays junction videos with detection boxes, siren score, fused alert, simulated traffic light and event log, a working route planner on a map of 207 Los Angeles road sensors and a traffic forecast explorer driven by real MTGNN predictions on recorded data. Pick two sensors and a time to compare the forecast route with a baseline route, or click a sensor to see its forecast against what was recorded. Also shows team, results and a narrated demo video, in a modern burgundy style.">
+<meta name="claude:search" content="SIREN website: a student deep learning project for emergency vehicles, with a video checker that scans an uploaded clip with both models and says whether it shows an emergency, a live intersection console that plays junction videos with detection boxes, siren score, fused alert, simulated traffic light and event log, a working route planner on a map of 207 Los Angeles road sensors and a traffic forecast explorer driven by real MTGNN predictions on recorded data. Pick two sensors and a time to compare the forecast route with a baseline route, or click a sensor to see its forecast against what was recorded. Also shows team, results and a narrated demo video, in a modern burgundy style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=Inter:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ nav .scroll a:hover{color:#fff}
 nav .gh{flex:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;text-decoration:none}
 @media(max-width:760px){nav a.gh{display:none}}
 </style>
-<nav><div class="wrap"><a class="logo" href="#home"><i></i>SIREN</a><div class="scroll" id="tabs"><a href="#home" data-t="nav.home">Home</a><a href="#live" data-t="nav.live">Live console</a><a href="#route" data-t="nav.route">Route planner</a><a href="#forecast" data-t="nav.fc">Forecast</a><a href="#results" data-t="nav.res">Results</a><a href="#team" data-t="nav.team">Team</a><a href="#demo" data-t="nav.demo">Demo</a></div><button class="gh" id="lang" type="button" style="background:none;color:#fff;cursor:pointer;font:600 14px 'IBM Plex Sans Arabic',Inter,sans-serif">العربية</button><a class="gh" href="https://github.com/AhmadBaabod/SIREN">GitHub</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="#home"><i></i>SIREN</a><div class="scroll" id="tabs"><a href="#home" data-t="nav.home">Home</a><a href="#live" data-t="nav.live">Live console</a><a href="#check" data-t="nav.check">Check a video</a><a href="#route" data-t="nav.route">Route planner</a><a href="#forecast" data-t="nav.fc">Forecast</a><a href="#results" data-t="nav.res">Results</a><a href="#team" data-t="nav.team">Team</a><a href="#demo" data-t="nav.demo">Demo</a></div><button class="gh" id="lang" type="button" style="background:none;color:#fff;cursor:pointer;font:600 14px 'IBM Plex Sans Arabic',Inter,sans-serif">العربية</button><a class="gh" href="https://github.com/AhmadBaabod/SIREN">GitHub</a></div></nav>
 
 <!-- ============ HOME ============ -->
 <style>
@@ -68,7 +68,7 @@ nav .gh{flex:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,2
 <div>
 <h1 data-t="h.h1">SIREN hears and sees emergency vehicles, clears their light and plans their route</h1>
 <p data-t="h.p">A siren model and a camera model spot ambulances, police cars and fire trucks at an intersection. A traffic forecast and a route advisor pick a way around jams before they form.</p>
-<div class="cta"><a href="#live" data-t="h.c1">Open the live console</a><a href="#route" data-t="h.c2">Route planner</a><a href="#demo" data-t="h.c3">Watch the demo</a></div>
+<div class="cta"><a href="#live" data-t="h.c1">Open the live console</a><a href="#check" data-t="h.c4">Check a video</a><a href="#route" data-t="h.c2">Route planner</a><a href="#demo" data-t="h.c3">Watch the demo</a></div>
 <p class="course" data-t="h.course">CS4085 Deep Learning · Effat University · Dr. Naila Marir</p>
 </div>
 <svg viewBox="0 0 640 420" role="img" aria-label="Illustration: an ambulance with its siren on approaches an intersection where a camera watches, a microphone listens and the traffic light has turned green">
@@ -220,6 +220,56 @@ nav .gh{flex:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,2
 
 <div class="log"><div class="head"><b data-t="lv.log">Event log</b><button class="btn" id="lv-copy" type="button" data-t="lv.copy">Copy log</button></div>
 <div class="scroll"><table><thead><tr><th data-t="lv.c1">Clip time</th><th data-t="lv.c2">Camera</th><th data-t="lv.c3">Siren</th><th data-t="lv.c4">Decision</th><th data-t="lv.c5">Light</th><th data-t="lv.c6">Route</th></tr></thead><tbody id="lv-log"></tbody></table></div>
+</div>
+</div></section>
+
+<!-- ============ CHECK A VIDEO ============ -->
+<style>
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--line);border-radius:22px;padding:36px 20px;background:var(--card);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--redk);background:var(--panel)}
+.drop b{font-family:"Plus Jakarta Sans",sans-serif;font-size:22px}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop .btn{pointer-events:none;display:inline-flex;align-items:center}
+.ck{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:18px;margin-top:18px}
+.prog{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a3324f,#7b1e3a);transition:width .2s}
+.verdict{border-radius:22px;padding:22px;border:1px solid var(--line);background:var(--card)}
+.verdict b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:32px;line-height:1.1}
+.verdict.yes{background:var(--red);border-color:var(--red);color:#fff}
+.verdict.no{background:light-dark(#e7f6ee,#10281d);border-color:light-dark(#bfe6d2,#1d4a35);color:light-dark(#0f6b48,#7fe0b4)}
+.verdict p{margin:8px 0 0;font-size:15px}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.facts b{display:block;font-family:"Plus Jakarta Sans",sans-serif;font-size:24px}
+.facts span{font-size:13px;color:var(--soft)}
+.tl{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.tl canvas{display:block;width:100%;height:150px}
+.tl .keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin-top:8px}
+.tl .keys i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+@media(max-width:900px){.ck{grid-template-columns:minmax(0,1fr)}.ck>div:last-child{order:-1}}
+</style>
+<section class="view band" id="v-check"><div class="wrap">
+<h2 data-t="ck.h">Check a video: is it an emergency?</h2>
+<p class="lede" data-t="ck.p">Upload a junction video with sound. SIREN scans it from start to end with the camera model (YOLOv8n) and the siren model (Part 1), applies the fusion rule, and tells you whether an emergency vehicle is present. The video stays on your device: the models run in this browser.</p>
+<label class="drop" id="ck-drop" for="ck-file" style="margin-top:20px;position:relative">
+<b data-t="ck.drop">Drop a video here or tap to choose</b>
+<span class="small" data-t="ck.types">MP4, MOV or WebM. Short clips (under 1 minute) are fastest.</span>
+<span class="btn pri" data-t="ck.pick">Choose video</span>
+<input type="file" id="ck-file" accept="video/*">
+</label>
+<div id="ck-run" style="display:none;margin-top:16px"><span id="ck-msg" class="small"></span><div class="prog"><i id="ck-bar"></i></div></div>
+<div class="ck" id="ck-out" style="display:none">
+<div>
+<div class="player"><video id="ck-v" playsinline controls></video><canvas id="ck-c" width="640" height="480"></canvas><span class="stamp" id="ck-t">0.0 s</span></div>
+<div class="tl"><canvas id="ck-tl" role="img" aria-label="Camera and siren scores over the video"></canvas>
+<div class="keys"><span><i style="background:#e8743b"></i><span data-t="ck.k1">Siren score</span></span><span><i style="background:#14b8a6"></i><span data-t="ck.k2">Camera score</span></span><span><i style="background:#ef4444;height:10px"></i><span data-t="ck.k3">Alert (fusion rule)</span></span></div></div>
+</div>
+<div>
+<div class="verdict" id="ck-verdict"><b></b><p></p></div>
+<div class="facts" id="ck-facts"></div>
+<p class="small" id="ck-note" style="margin-top:12px"></p>
+<div class="btns" style="margin-top:8px"><button class="btn" type="button" id="ck-again" data-t="ck.again">Check another video</button><button class="btn" type="button" id="ck-copy" data-t="ck.copy">Copy result</button></div>
+</div>
 </div>
 </div></section>
 
@@ -394,7 +444,7 @@ document.getElementById('cmds').innerHTML=cmds.map((c,i)=>`<div class="cmd"><div
 document.getElementById('cmds').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(cmds[b.dataset.i][1]);b.textContent='Copied'}catch(_){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)});
 
 // ---------- routing between views ----------
-const views=['home','live','route','forecast','results','team','demo'];
+const views=['home','live','check','route','forecast','results','team','demo'];
 const show=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'home';for(const n of views)document.getElementById('v-'+n).classList.toggle('on',n===v);for(const a of document.querySelectorAll('#tabs a'))a.classList.toggle('on',a.getAttribute('href')==='#'+v);window.scrollTo(0,0);if(v==='route'||v==='forecast'||v==='live')boot()};
 addEventListener('hashchange',show);
 
@@ -545,7 +595,7 @@ function chart(){
 let LANG='en';
 const tr=(en,ar)=>LANG==='ar'?ar:en;
 const AR={
-'nav.home':'الرئيسية','nav.live':'لوحة التحكم المباشرة','nav.route':'مخطط المسار','nav.fc':'التنبؤ','nav.res':'النتائج','nav.team':'الفريق','nav.demo':'العرض',
+'nav.home':'الرئيسية','nav.check':'افحص فيديو','h.c4':'افحص فيديو','nav.live':'لوحة التحكم المباشرة','nav.route':'مخطط المسار','nav.fc':'التنبؤ','nav.res':'النتائج','nav.team':'الفريق','nav.demo':'العرض',
 'h.h1':'SIREN يسمع ويرى مركبات الطوارئ، ويفتح لها الإشارة، ويخطط مسارها',
 'h.p':'نموذج للصوت ونموذج للكاميرا يكتشفان سيارات الإسعاف والشرطة والإطفاء عند التقاطع. ثم يتنبأ نموذج حركة المرور بالسرعات، ويختار مستشار المسار طريقًا يتجنب الازدحام قبل أن يحدث.',
 'h.c1':'افتح لوحة التحكم المباشرة','h.c2':'مخطط المسار','h.c3':'شاهد العرض',
@@ -557,6 +607,7 @@ const AR={
 'lv.sim':'سيناريو محاكاة: مقاطع العرض صور ثابتة مع صوت ممزوج، وبيانات المرور من حساسات لوس أنجلوس (2012). توضع سيارة الإسعاف عند حساس مختار من METR-LA. هذا ليس تقاطعًا حيًا ولا إشارة ضوئية حقيقية.',
 'lv.none':'لا توجد حالة طوارئ','lv.cam':'الكاميرا (YOLOv8n)','lv.sir':'الصفارة (CNN صوتي)','lv.fus':'النتيجة المدمجة 0.6·صفارة + 0.4·كاميرا','lv.rule':'تنبيه عندما تكون الصفارة ≥ 0.8 أو النتيجة المدمجة ≥ 0.6، في فحصين من آخر ثلاثة.',
 'lv.amb':'سيارة الإسعاف عند الحساس','lv.dst':'حساس الوجهة','lv.win':'وقت بيانات المرور المسجلة','lv.ahead':'التنبؤ مقدمًا','lv.log':'سجل الأحداث','lv.copy':'نسخ السجل',
+'ck.h':'افحص فيديو: هل هي حالة طوارئ؟','ck.p':'ارفع فيديو لتقاطع مع الصوت. يفحصه SIREN من البداية للنهاية بنموذج الكاميرا (YOLOv8n) ونموذج الصفارة (الجزء الأول)، ويطبق قاعدة الدمج، ويخبرك هل توجد مركبة طوارئ. الفيديو يبقى على جهازك: النماذج تعمل في هذا المتصفح.','ck.drop':'اسحب الفيديو هنا أو اضغط للاختيار','ck.types':'MP4 أو MOV أو WebM. المقاطع القصيرة (أقل من دقيقة) أسرع.','ck.pick':'اختر فيديو','ck.k1':'نتيجة الصفارة','ck.k2':'نتيجة الكاميرا','ck.k3':'تنبيه (قاعدة الدمج)','ck.again':'افحص فيديو آخر','ck.copy':'نسخ النتيجة',
 'lv.c1':'وقت المقطع','lv.c2':'الكاميرا','lv.c3':'الصفارة','lv.c4':'القرار','lv.c5':'الإشارة','lv.c6':'المسار',
 'r.h':'مخطط المسار','r.p':'اختر حساس البداية والنهاية ووقتًا مسجلًا والمدة المقدمة للتخطيط. الخريطة ملونة حسب سرعات MTGNN المتوقعة، ويرسم SIREN أسرع طريق حسب التنبؤ بجانب الطريق الذي يختاره السائق من السرعات الحالية.',
 'r.win':'الوقت المسجل (نهاية النافذة)','r.h2':'التخطيط مقدمًا','r.g':'روابط الحساسات','r.o':'حساس البداية','r.d':'حساس النهاية','r.swap':'تبديل','r.ex':'رحلة مثال','r.clear':'مسح','r.steps':'خطوات المسار (مسار SIREN)',
@@ -573,6 +624,7 @@ function applyLang(){
  try{localStorage.setItem('siren-lang',LANG)}catch(_){}
  if(D){try{runRoute()}catch(_){}try{runF()}catch(_){}}
  if(L)lvRender();
+ try{ckRender();ckTimeline()}catch(_){}
 }
 document.getElementById('lang').onclick=()=>{LANG=LANG==='ar'?'en':'ar';applyLang()};
 try{if(localStorage.getItem('siren-lang')==='ar')LANG='ar'}catch(_){}
@@ -655,9 +707,9 @@ function lvPlan(fromAlert){
 
 // ---------- live mode for an uploaded video (models run in this browser) ----------
 let YS=null,SS=null,MEL=null,HANN=null,lvAudio=null;
-async function loadModels(){
+async function loadModels(sayFn){
  if(YS)return;
- const say=m=>$('lv-src').textContent=m;
+ const say=sayFn||(m=>$('lv-src').textContent=m);
  if(!window.ort){say(tr('Loading the ONNX runtime…','تحميل ONNX runtime…'));await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ort/ort.wasm.min.js';s.onload=ok;s.onerror=()=>no(new Error('runtime script'));document.head.appendChild(s)})}
  ort.env.wasm.wasmPaths=new URL('ort/',location.href).href;ort.env.wasm.numThreads=1;
  const get=async(u,lab)=>{const r=await fetch(u);const n=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;say(`${lab} ${(got/1e6).toFixed(1)}${n?' / '+(n/1e6).toFixed(1):''} MB`)}const j=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));const bin=atob(j.b64),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out};
@@ -706,6 +758,97 @@ async function lvLive(){
  catch(e){$('lv-src').textContent=tr('Model error: ','خطأ في النموذج: ')+e.message}
  lvBusy=false}
 window.__lvtest={loadModels,yolo,sirenScore:a=>sirenScore(Float32Array.from(a)),tick:lvTick,state:()=>({log:lvLog,cur:lvCur,route:lvRoute})};
+
+
+// ---------- check a video: full scan + verdict ----------
+let OS=null,MEL128=null,HANN2=null,CK=null,CKurl=null;
+const ckSay=m=>{$('ck-msg').textContent=m};
+async function loadOmar(){
+ if(OS)return;
+ await loadModels(ckSay);
+ const r=await fetch('ort/omar_siren.onnx.json');const j=await r.json();const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ OS=await ort.InferenceSession.create(u8);MEL128=await (await fetch('ort/mel128.json')).json();
+ HANN2=new Float64Array(2048).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/2048));
+}
+async function omarSiren(win){            // Part 1 (Omar): 3 s, 22,050 Hz, 128-band log-mel, n_fft 2048, hop 512
+ const LEN=66150,F=130,p=new Float64Array(LEN+2048);p.set(win.subarray(0,Math.min(win.length,LEN)),1024);
+ const M=new Float64Array(128*F),re=new Float64Array(2048),im=new Float64Array(2048),pw=new Float64Array(1025);let mx=0;
+ for(let f=0;f<F;f++){for(let i=0;i<2048;i++){re[i]=p[f*512+i]*HANN2[i];im[i]=0}fft(re,im);for(let k=0;k<1025;k++)pw[k]=re[k]*re[k]+im[k]*im[k];
+  for(let m=0;m<128;m++){const [a,vals]=MEL128[m];let s=0;for(let k=0;k<vals.length;k++)s+=vals[k]*pw[a+k];M[m*F+f]=s;if(s>mx)mx=s}}
+ const ref=10*Math.log10(Math.max(1e-10,mx)),db=new Float32Array(128*F);let top=-Infinity;
+ for(let i=0;i<db.length;i++){db[i]=10*Math.log10(Math.max(1e-10,M[i]))-ref;if(db[i]>top)top=db[i]}
+ for(let i=0;i<db.length;i++)if(db[i]<top-80)db[i]=top-80;
+ return (await OS.run({db:new ort.Tensor('float32',db,[1,1,128,F])})).p.data[0]}
+const seekTo=(v,t)=>new Promise(r=>{let ok=false;const done=()=>{if(ok)return;ok=true;v.removeEventListener('seeked',done);r()};v.addEventListener('seeked',done);v.currentTime=t;setTimeout(done,4000)});
+async function decodeAudio(f){try{const buf=await f.arrayBuffer();const ac=new (window.AudioContext||window.webkitAudioContext)();const dec=await ac.decodeAudioData(buf);ac.close&&ac.close();
+ const off=new OfflineAudioContext(1,Math.ceil(dec.duration*22050),22050);const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();return (await off.startRendering()).getChannelData(0)}catch(_){return null}}
+async function ckAnalyze(f){
+ $('ck-out').style.display='none';$('ck-run').style.display='block';$('ck-bar').style.width='0%';
+ try{await loadOmar()}catch(e){ckSay(tr('The models could not load in this browser: ','تعذر تحميل النماذج في هذا المتصفح: ')+e.message);return}
+ ckSay(tr('Reading the sound track…','قراءة الصوت…'));const audio=await decodeAudio(f);
+ if(CKurl)URL.revokeObjectURL(CKurl);CKurl=URL.createObjectURL(f);
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=CKurl;
+ try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('video'));setTimeout(()=>no(new Error('timeout')),20000)})}
+ catch(_){ckSay(tr('This browser cannot open that video. Try an MP4 (H.264) file.','لا يستطيع المتصفح فتح هذا الفيديو. جرّب ملف MP4 (H.264).'));return}
+ const dur=v.duration,step=dur<=90?0.2:dur/450,W=v.videoWidth,H=v.videoHeight;
+ const sm=new Smoother(),lt=new Light(),steps=[];const t0=performance.now();
+ for(let t=0;t<dur-0.01;t+=step){
+  await seekTo(v,t);const [cam,boxes]=await yolo(v,W,H);
+  let sir=0;if(audio){const end=Math.floor(t*22050);sir=await omarSiren(audio.subarray(Math.max(0,end-66150),end))}
+  const raw=fuseSmart(cam,sir),alert=sm.update(raw),light=lt.update(alert,t);steps.push({t,cam,sir,raw,alert,light,state:lt.state,boxes});
+  $('ck-bar').style.width=(100*t/dur).toFixed(1)+'%';ckSay(tr(`Scanning ${t.toFixed(1)} of ${dur.toFixed(1)} s…`,`جارٍ الفحص ${t.toFixed(1)} من ${dur.toFixed(1)} ث…`))}
+ CK={steps,dur,step,audio:!!audio,W,H,secs:(performance.now()-t0)/1000,name:f.name};
+ $('ck-bar').style.width='100%';$('ck-run').style.display='none';
+ const pv=$('ck-v');pv.src=CKurl;$('ck-out').style.display='grid';ckRender();ckTimeline();
+}
+function ckRender(){
+ if(!CK)return;const S=CK.steps,al=S.filter(s=>s.alert),yes=al.length>0,first=al[0];
+ const mx=k=>S.reduce((m,s)=>Math.max(m,s[k]),0),ms=mx('sir'),mc=mx('cam');
+ const vd=$('ck-verdict');vd.className='verdict '+(yes?'yes':'no');
+ let why='';
+ if(yes){const bySir=first.sir>=0.8,camSaw=S.some(s=>s.cam>=0.5);
+  why=bySir?tr(`The siren model heard a siren (${first.sir.toFixed(2)})`,`نموذج الصفارة سمع صفارة (${first.sir.toFixed(2)})`):tr(`Sound and camera together passed the threshold (fused ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`,`الصوت والكاميرا معًا تجاوزا الحد (النتيجة المدمجة ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`);
+  why+=camSaw?tr(', and the camera also spotted an emergency vehicle.',' والكاميرا رصدت مركبة طوارئ أيضًا.'):tr('. The camera did not clearly see the vehicle.','. الكاميرا لم ترَ المركبة بوضوح.')}
+ else why=tr('Neither the siren nor the camera stayed above the alert thresholds long enough (2 of 3 checks).','لم تبقَ الصفارة ولا الكاميرا فوق حد التنبيه مدة كافية (فحصان من ثلاثة).');
+ vd.querySelector('b').textContent=yes?tr('Emergency detected','تم رصد حالة طوارئ'):tr('No emergency detected','لا توجد حالة طوارئ');
+ vd.querySelector('p').textContent=yes?tr(`First alert at ${first.t.toFixed(1)} s. `,`أول تنبيه عند ${first.t.toFixed(1)} ث. `)+why:why;
+ const alertSecs=al.length*CK.step;
+ $('ck-facts').innerHTML=[[yes?first.t.toFixed(1)+' s':'—',tr('first alert','أول تنبيه')],[alertSecs.toFixed(1)+' s',tr('time in alert','مدة التنبيه')],[CK.audio?ms.toFixed(2):tr('no sound','لا صوت'),tr('highest siren score','أعلى نتيجة صفارة')],[mc.toFixed(2),tr('highest camera score','أعلى نتيجة كاميرا')]]
+  .map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('');
+ $('ck-note').textContent=(CK.audio?'':tr('No readable sound track, so only the camera was used. ','لا يوجد صوت مقروء، لذا استُخدمت الكاميرا فقط. '))+tr(`Scanned ${S.length} moments in ${CK.secs.toFixed(0)} s. Siren model: Part 1 CNN (Omar). Camera: YOLOv8n (Osama), which misses many Gulf ambulances. Rule: siren ≥ 0.8 or 0.6·siren + 0.4·camera ≥ 0.6, in 2 of the last 3 checks. A course prototype, not for real emergencies.`,`فُحصت ${S.length} لحظة في ${CK.secs.toFixed(0)} ث. نموذج الصفارة: CNN الجزء الأول (عمر). الكاميرا: YOLOv8n (أسامة)، ويفوته كثير من سيارات الإسعاف الخليجية. القاعدة: صفارة ≥ 0.8 أو 0.6·صفارة + 0.4·كاميرا ≥ 0.6، في فحصين من آخر ثلاثة. نموذج أولي لمقرر دراسي، لا يُستخدم في طوارئ حقيقية.`);
+}
+function ckAt(t){if(!CK)return null;let b=null;for(const s of CK.steps){if(s.t<=t+1e-6)b=s;else break}return b}
+function ckTimeline(){
+ const cv=$('ck-tl');if(!CK||!cv.clientWidth)return;const W=cv.clientWidth,H=150,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+ const cs=getComputedStyle(document.body),ink=cs.color;const X=t=>8+(W-16)*t/CK.dur,Y=v=>H-14-(H-28)*v;
+ x.fillStyle='rgba(239,68,68,.22)';for(const s of CK.steps)if(s.alert)x.fillRect(X(s.t),6,Math.max(1,X(s.t+CK.step)-X(s.t)),H-20);
+ x.strokeStyle=ink;x.globalAlpha=.25;x.setLineDash([4,4]);x.beginPath();x.moveTo(8,Y(.8));x.lineTo(W-8,Y(.8));x.stroke();x.setLineDash([]);x.globalAlpha=1;
+ for(const [k,col] of [['cam','#14b8a6'],['sir','#e8743b']]){x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();CK.steps.forEach((s,i)=>{const px=X(s.t),py=Y(s[k]);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+ const t=$('ck-v').currentTime||0;x.strokeStyle=ink;x.lineWidth=2;x.beginPath();x.moveTo(X(t),4);x.lineTo(X(t),H-10);x.stroke();
+ x.fillStyle=ink;x.globalAlpha=.6;x.font='12px Inter,sans-serif';x.fillText('0 s',8,H-1);x.textAlign='right';x.fillText(CK.dur.toFixed(1)+' s',W-8,H-1);x.fillText('0.8',W-10,Y(.8)-4);x.globalAlpha=1;x.textAlign='left';
+}
+function ckOverlay(){
+ const v=$('ck-v'),c=$('ck-c');if(!CK)return;const s=ckAt(v.currentTime);const W=CK.W||640,H=CK.H||480;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const x=c.getContext('2d');x.clearRect(0,0,W,H);$('ck-t').textContent=v.currentTime.toFixed(1)+' s'+(s&&s.alert?' · ALERT':'');
+ if(s){x.lineWidth=Math.max(2,W/200);x.font=`600 ${Math.max(13,W/45)}px Inter,sans-serif`;for(const b of s.boxes){x.strokeStyle='#14b8a6';x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);const lab=`emergency vehicle ${b[4].toFixed(2)}`;x.fillStyle='#14b8a6';x.fillRect(b[0],Math.max(0,b[1]-24),x.measureText(lab).width+10,22);x.fillStyle='#fff';x.fillText(lab,b[0]+5,Math.max(16,b[1]-8))}
+  if(s.alert){x.strokeStyle='#ef4444';x.lineWidth=Math.max(6,W/80);x.strokeRect(0,0,W,H)}}
+ ckTimeline()}
+function initCheck(){
+ const d=$('ck-drop'),fi=$('ck-file');
+ fi.onchange=e=>{const f=e.target.files[0];if(f)ckAnalyze(f);fi.value=''};
+ for(const ev of ['dragenter','dragover'])d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')});
+ for(const ev of ['dragleave','drop'])d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')});
+ d.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('video'))ckAnalyze(f)});
+ const v=$('ck-v');let loop=false;const tick=()=>{ckOverlay();if(!v.paused&&!v.ended)requestAnimationFrame(tick);else loop=false};
+ for(const ev of ['play','seeked','loadeddata','timeupdate'])v.addEventListener(ev,()=>{if(!loop){loop=true;requestAnimationFrame(tick)}});
+ $('ck-tl').addEventListener('click',e=>{if(!CK)return;const r=e.currentTarget.getBoundingClientRect();v.currentTime=Math.max(0,Math.min(CK.dur,(e.clientX-r.left-8)/(r.width-16)*CK.dur))});
+ $('ck-again').onclick=()=>fi.click();
+ $('ck-copy').onclick=async()=>{if(!CK)return;const b=$('ck-verdict');const txt=`SIREN video check: ${CK.name}\n${b.querySelector('b').textContent}\n${b.querySelector('p').textContent}\n`+[...$('ck-facts').children].map(x=>x.querySelector('span').textContent+': '+x.querySelector('b').textContent).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('ck-copy').textContent=tr('Copied','تم النسخ')}catch(_){$('ck-copy').textContent=tr('Copy blocked','تعذر النسخ')}setTimeout(()=>{$('ck-copy').textContent=tr('Copy result','نسخ النتيجة')},1500)};
+ new ResizeObserver(()=>ckTimeline()).observe($('ck-tl'));
+}
+initCheck();
+window.__cktest={loadOmar,omarSiren:a=>omarSiren(Float32Array.from(a)),analyze:ckAnalyze,state:()=>CK&&{n:CK.steps.length,alerts:CK.steps.filter(s=>s.alert).map(s=>+s.t.toFixed(2)),first:(CK.steps.find(s=>s.alert)||{}).t,maxS:Math.max(...CK.steps.map(s=>s.sir)),maxC:Math.max(...CK.steps.map(s=>s.cam)),verdict:$('ck-verdict').querySelector('b').textContent}};
 
 applyLang();show();
 }
