@@ -6,6 +6,7 @@ green light, **forecasts traffic** on the nearby roads and **suggests the cleare
 
 - **Live app (public demo):** https://ahmadbaabod.github.io/SIREN/website/
 - **2-minute demo video:** https://ahmadbaabod.github.io/SIREN/website/video.html ([file](website/siren_demo.mp4))
+- **Paper (IEEE format):** [report/SIREN_report.pdf](report/SIREN_report.pdf) · **Live demo notebook** (upload any video, see both models' accuracy): [Open in Colab](https://colab.research.google.com/github/AhmadBaabod/SIREN/blob/main/camera_fusion/live_demo.ipynb)
 
 ![SIREN live console: the camera and siren scores, the fused alert and the traffic light switching to priority](docs/demo.gif)
 
@@ -33,10 +34,12 @@ One table per part, as the brief asks: the key paper's result, our baseline and 
 | | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
 | Asif et al. 2022 (MLP, Large-scale Emergency Siren & Road Noise) | 0.97 | – | – | – |
-| Stand-in CNN (ESC-50, noisy test, part 2) | 0.888 | 0.928 | 0.840 | 0.882 |
-| Part 1 CNN (Large-scale Emergency Siren & Road Noise) | pending | pending | pending | pending |
+| Part 1 CNN · ESC-50 fold 5, all 400 clips (8 sirens; out of domain) | 0.468 | 0.036 | 1.000 | 0.070 |
+| Part 1 CNN · ESC-50 fold 5, balanced 8 sirens + 8 others (mean of 50) | 0.740 | 0.668 | 1.000 | 0.798 |
+| Part 1 CNN · own test split (Large-scale Emergency Siren & Road Noise) | to be added by Student 1 | | | |
 
-The stand-in is trained on a different dataset (ESC-50), so it is not comparable with Asif et al.; part 1's model will be.
+The siren model finds every siren but also flags 213 of 392 other everyday sounds (it was trained on sirens vs. road
+noise only). ESC-50 is a different dataset, so this is not comparable with Asif et al. ([details](detector/README.md)).
 
 **Camera model** (YOLOv8n, 416 px)
 
@@ -46,17 +49,21 @@ The stand-in is trained on a different dataset (ESC-50), so it is not comparable
 | **Ours · Roboflow v4 test** | **0.966** | 0.816 | 0.885 | 0.889 |
 | Ours · Bahrain v6 (never trained on) | 0.594 | 0.351 | 0.441 | 0.380 |
 
-Gap: precision is level with the paper, but recall is lower. Noor et al. used different images (10 countries,
-including Saudi ambulances), and on the Bahrain set the model misses most Gulf ambulances, so more varied training
-images are the main fix.
+Gap: precision is close to the paper's, but recall is lower. Noor et al. used different images (10 countries,
+including Saudi ambulances). On the Bahrain set the model finds only about 35% of the emergency vehicles and misses
+about 65%, so more varied training images are the main fix.
 
-**Fusion** (4 demo cases, alert = rule + "2 of the last 3" checks; design model: Mecocci & Grassi 2024)
+**Fusion** with Part 1's final siren model. Only **4 clips of 15 s: 2 with an ambulance, 2 without** (0.5 min of
+video without an ambulance); alert = rule + "2 of the last 3" checks ([details](camera_fusion/README.md))
 
-| Rule | Missed alerts | False alarms / min | Mean time to alert |
-|---|---|---|---|
-| either (the brief's rule: camera ≥ 0.5 or siren ≥ 0.5) | 0 | 4.05 (white van) | 2.1 s |
-| both (camera ≥ 0.7 and siren ≥ 0.7) | 2 | 0 | – |
-| **smart** (siren ≥ 0.8, or 0.6·siren + 0.4·camera ≥ 0.6) | **0** | **0** | 3.8 s |
+| Rule | Ambulance clips detected | False alarms (in 0.5 min) | False alarms / min | Time to alert |
+|---|---|---|---|---|
+| either (the brief's rule: camera ≥ 0.5 or siren ≥ 0.5) | 2 / 2 | 2 | 4.0 | 0.4 s |
+| both (camera ≥ 0.7 and siren ≥ 0.7) | 0 / 2 | 0 | 0.0 | – |
+| **smart** (siren ≥ 0.8, or 0.6·siren + 0.4·camera ≥ 0.6) | **2 / 2** | **1 (white van)** | **2.0** | **2.8 s** |
+
+The earlier table (stand-in siren model) showed 0 false alarms and 3.8 s; that is replaced. Its "4.05 per minute" was
+1 false alarm in one 14.8-s clip.
 
 **Traffic forecast** (METR-LA test split, masked MAE / RMSE in mph)
 
@@ -70,23 +77,26 @@ images are the main fix.
 | T-GCN v2, diffusion GCN + GRU (ours) | 2.25 / 3.88 | 2.74 / 5.29 | 3.16 / 6.45 |
 | **MTGNN re-implementation (ours, best)** | 2.26 / 3.94 | **2.69 / 5.16** | **3.05 / 6.15** |
 
-Gap: the best model matches the MTGNN paper and beats the DCRNN paper; it is one training run, while the paper
-averages 10. The plain T-GCN is behind the LSTM (it was still improving after 100 epochs); T-GCN v2 adds DCRNN's
+Gap: our MTGNN reaches the error the MTGNN paper reports and is better than DCRNN, but it is our own version and one
+training run (the paper averages 10), and newer models are better, e.g. STAEformer (CIKM 2023): 2.65 / 2.97. The 5
+seeds in `smart_route_advisor/results/mtgnn_noise_sensitivity.csv` only change MTGNN's prediction-time graph noise;
+they are not 5 trained models. The plain T-GCN is behind the LSTM (it was still improving after 100 epochs); T-GCN v2 adds DCRNN's
 diffusion convolution and reaches DCRNN's level. PEMS-BAY results are in the [traffic README](traffic_predictor/README.md).
 
 **Route advisor** (NetworkX shortest travel time on the sensor graph)
 
 When the MTGNN forecast chose a different route from the one picked on current speeds, it was faster under the
-speeds recorded 15 minutes later in **174 of 272** trips. The median gain is small (0.04 min) and the test covers only 5
-time windows, so this is preliminary ([details](smart_route_advisor/PHASE4_ROUTE_ADVISOR.md)).
+speeds recorded 15 minutes later in **174 of 272** changed routes, which is **34.8% of all 500** tested pairs. The
+median gain is only 0.038 min (2.3 s), so the gain is small, and the test covers only 5 time windows ([details](smart_route_advisor/PHASE4_ROUTE_ADVISOR.md)).
 
 **Whole app**
 
 | Measure | Result |
 |---|---|
-| Time from frame or siren to alert (smart rule, 4 demo cases) | 3.8 s on average |
-| Camera speed on a normal CPU (YOLOv8n, ONNX Runtime, 2 cores) | 17.7 frames/s |
-| False alarms on the normal-traffic clip and the white-van clip | 0 |
+| Time to alert (smart rule, 2 ambulance clips, from clip start) | 2.8 s |
+| False alarms (smart rule, 2 clips without an ambulance = 0.5 min) | 1 (white van) = 2.0 per minute |
+| Whole detector per check: camera + siren + fusion (2-core CPU, 3 runs) | 43–48 ms median, 21–23 checks/s (5 needed) |
+| Camera only (YOLOv8n, ONNX Runtime, 2-core CPU) | 17.7 frames/s (Colab) |
 
 ## Brief checklist
 
