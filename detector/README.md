@@ -17,6 +17,21 @@ p = score_audio(window)   # window: 1-D numpy array, mono, 22,050 Hz, about 3 s
 
 Data: Large-scale Emergency Siren & Road Noise dataset (see the project plan).
 
+## Test on real street sounds (UrbanSound8K)
+
+All 8,732 UrbanSound8K clips (929 sirens), never seen in training; middle 3 s of each clip, threshold 0.5.
+Run with `tools/eval_urbansound8k.py` on Colab (2026-12-17); full results in `results/urbansound8k_final_siren.json`.
+
+| Test | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| All 8,732 clips (929 sirens) | 0.600 | 0.177 | 0.752 | 0.286 |
+| Balanced: 929 sirens + 929 random others (mean of 20 draws) | 0.667 | 0.642 | 0.752 | 0.693 |
+
+ROC-AUC 0.766. Share of each class flagged as siren: siren 75%, dog bark 81%, car horn 79%, street music 72%,
+children playing 68%, gun shot 26%, drilling 19%, jackhammer 19%, air conditioner 14%, engine idling 9%.
+The model finds most real sirens but confuses horns, dogs and music with sirens: it should be retrained with these
+sounds as negatives.
+
 ## Out-of-domain test (ESC-50 fold 5)
 
 400 everyday sounds the model never saw (8 sirens); the middle 3 s of each clip is scored, threshold 0.5.
@@ -31,7 +46,7 @@ It finds all 8 sirens but also flags 213 of the 392 other sounds (confusion matr
 213 false "siren", 0 missed sirens, 8 found). Clock alarms, hens, roosters, crying babies, dogs and tooth brushing
 score higher on average than sirens: the model was trained on sirens vs. road noise only, so most loud tonal
 sounds look like sirens to it. The in-domain test numbers (Large-scale Emergency Siren & Road Noise test split)
-are to be added by Student 1.
+are to be added by Student 1 (his train/test split is needed: the dataset has no official split).
 
 ## Fusion with the camera (4 demo clips)
 
