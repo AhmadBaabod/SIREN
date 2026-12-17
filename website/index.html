@@ -362,9 +362,9 @@ input[type=range]{accent-color:#7b1e3a;width:100%;min-height:44px}
 <p>False alarms per minute on four 15-second demo clips (2 with an ambulance, 2 without; 0.5 minutes without an ambulance). With Student 1's siren model the smart rule caught both ambulances, including the hidden one, and stayed quiet in normal traffic, but raised one false alarm on the white van, which the camera scored about 0.8.</p><div class="bars" id="b-fus"></div>
 <p class="note">"Either" raised 2 false alarms (4.0 per minute); "both" missed both ambulances. Four clips are a demonstration, not a benchmark, and the clips are simulated scenes. The whole detector (camera + siren + fusion) takes 43–48 ms per check on a 2-core CPU (median, 3 runs).</p></article>
 <article><h3>Siren detector</h3><span class="who">Part 1 · Omar</span>
-<p>Omar's CNN on mel spectrograms, trained on the Large-scale Emergency Siren &amp; Road Noise data (Asif et al. 2022 report about 97%). Tested on ESC-50 fold 5, 400 everyday sounds it never saw, it finds every siren but also flags many other loud sounds.</p>
-<div class="figs"><div><b>8/8</b><span>sirens found (recall 1.0)</span></div><div><b>213/392</b><span>other sounds flagged</span></div><div><b>0.798</b><span>F1, balanced test</span></div></div>
-<p class="note">Out-of-domain test (ESC-50). This is why the camera is needed.</p></article>
+<p>Omar's CNN on mel spectrograms, trained on the Large-scale Emergency Siren &amp; Road Noise data (Asif et al. 2022 report about 97%). Tested on 8,732 real street recordings it never saw (UrbanSound8K), it finds 75% of the sirens but also flags most car horns, dog barks and street music.</p>
+<div class="figs"><div><b>75%</b><span>street sirens found (699/929)</span></div><div><b>79%</b><span>car horns flagged as siren</span></div><div><b>0.693</b><span>F1, balanced test</span></div></div>
+<p class="note">Out-of-domain tests (UrbanSound8K, ESC-50). Sound alone is not enough: this is why the camera is needed.</p></article>
 <article><h3>Traffic forecasting</h3><span class="who">Part 3 · Ahmad Baabod</span>
 <div class="figs"><div><b>2.69</b><span>mph error, 15 min ahead</span></div><div><b>3.05</b><span>at 30 min</span></div><div><b>207</b><span>sensors, METR-LA</span></div></div>
 <p>Test masked MAE at 15 minutes (lower is better). Our MTGNN (one run) reaches the error its paper reports and is better than DCRNN; newer models such as STAEformer (2.65) are better.</p><div class="bars" id="b-mae"></div></article>
