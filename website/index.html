@@ -736,7 +736,8 @@ async function yolo(img,w,h){
  let best=0;const cand=[];
  for(let j=0;j<n;j++){const sc=out[4*n+j];if(sc>best)best=sc;if(sc>=.25){const cx=out[j],cy=out[n+j],bw=out[2*n+j],bh=out[3*n+j];cand.push([clamp((cx-bw/2-left)/s,0,w),clamp((cy-bh/2-top)/s,0,h),clamp((cx+bw/2-left)/s,0,w),clamp((cy+bh/2-top)/s,0,h),sc])}}
  cand.sort((p,q)=>q[4]-p[4]);const keep=[];for(const c of cand)if(keep.every(k=>iou(k,c)<=.7))keep.push(c);
- return [best,keep]}
+ let br=0,nb=0;for(let i=0;i<N;i+=97){br+=d[4*i]+d[4*i+1]+d[4*i+2];nb+=3}
+ return [best,keep,br/nb]}
 function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
  for(let len=2;len<=n;len<<=1){const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let k=0;k<len/2;k++){const a=i+k,b=a+len/2,tr_=re[b]*cr-im[b]*ci,ti=re[b]*ci+im[b]*cr;re[b]=re[a]-tr_;im[b]=im[a]-ti;re[a]+=tr_;im[a]+=ti;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
 async function sirenScore(win){
@@ -793,9 +794,9 @@ async function ckAnalyze(f){
  const dur=v.duration,step=dur<=90?0.2:dur/450,W=v.videoWidth,H=v.videoHeight;
  const sm=new Smoother(),lt=new Light(),steps=[];const t0=performance.now();
  for(let t=0;t<dur-0.01;t+=step){
-  await seekTo(v,t);const [cam,boxes]=await yolo(v,W,H);
-  let sir=0;if(audio){const end=Math.floor(t*22050);sir=await omarSiren(audio.subarray(Math.max(0,end-66150),end))}
-  const raw=fuseSmart(cam,sir),alert=sm.update(raw),light=lt.update(alert,t);steps.push({t,cam,sir,raw,alert,light,state:lt.state,boxes});
+  await seekTo(v,t);const [cam,boxes,br]=await yolo(v,W,H);
+  let sir=0,sO=0,sE=0;if(audio){const end=Math.floor(t*22050),win=audio.subarray(Math.max(0,end-66150),end);sO=await omarSiren(win);sE=await sirenScore(win);sir=Math.sqrt(sO*sE)}
+  const raw=fuseSmart(cam,sir),alert=sm.update(raw),light=lt.update(alert,t);steps.push({t,cam,sir,sO,sE,br,raw,alert,light,state:lt.state,boxes});
   $('ck-bar').style.width=(100*t/dur).toFixed(1)+'%';ckSay(tr(`Scanning ${t.toFixed(1)} of ${dur.toFixed(1)} s…`,`جارٍ الفحص ${t.toFixed(1)} من ${dur.toFixed(1)} ث…`))}
  CK={steps,dur,step,audio:!!audio,W,H,secs:(performance.now()-t0)/1000,name:f.name};
  $('ck-bar').style.width='100%';$('ck-run').style.display='none';
@@ -807,7 +808,7 @@ function ckRender(){
  const vd=$('ck-verdict');vd.className='verdict '+(yes?'yes':'no');
  let why='';
  if(yes){const bySir=first.sir>=0.8,camSaw=S.some(s=>s.cam>=0.5);
-  why=bySir?tr(`The siren model heard a siren (${first.sir.toFixed(2)})`,`نموذج الصفارة سمع صفارة (${first.sir.toFixed(2)})`):tr(`Sound and camera together passed the threshold (fused ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`,`الصوت والكاميرا معًا تجاوزا الحد (النتيجة المدمجة ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`);
+  why=bySir?tr(`Both siren models heard a siren (${first.sir.toFixed(2)})`,`نموذجا الصفارة سمعا صفارة (${first.sir.toFixed(2)})`):tr(`Sound and camera together passed the threshold (fused ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`,`الصوت والكاميرا معًا تجاوزا الحد (النتيجة المدمجة ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`);
   why+=camSaw?tr(', and the camera also spotted an emergency vehicle.',' والكاميرا رصدت مركبة طوارئ أيضًا.'):tr('. The camera did not clearly see the vehicle.','. الكاميرا لم ترَ المركبة بوضوح.')}
  else why=tr('Neither the siren nor the camera stayed above the alert thresholds long enough (2 of 3 checks).','لم تبقَ الصفارة ولا الكاميرا فوق حد التنبيه مدة كافية (فحصان من ثلاثة).');
  vd.querySelector('b').textContent=yes?tr('Emergency detected','تم رصد حالة طوارئ'):tr('No emergency detected','لا توجد حالة طوارئ');
@@ -815,7 +816,8 @@ function ckRender(){
  const alertSecs=al.length*CK.step;
  $('ck-facts').innerHTML=[[yes?first.t.toFixed(1)+' s':'—',tr('first alert','أول تنبيه')],[alertSecs.toFixed(1)+' s',tr('time in alert','مدة التنبيه')],[CK.audio?ms.toFixed(2):tr('no sound','لا صوت'),tr('highest siren score','أعلى نتيجة صفارة')],[mc.toFixed(2),tr('highest camera score','أعلى نتيجة كاميرا')]]
   .map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('');
- $('ck-note').textContent=(CK.audio?'':tr('No readable sound track, so only the camera was used. ','لا يوجد صوت مقروء، لذا استُخدمت الكاميرا فقط. '))+tr(`Scanned ${S.length} moments in ${CK.secs.toFixed(0)} s. Siren model: Part 1 CNN (Omar). Camera: YOLOv8n (Osama), which misses many Gulf ambulances. Rule: siren ≥ 0.8 or 0.6·siren + 0.4·camera ≥ 0.6, in 2 of the last 3 checks. A course prototype, not for real emergencies.`,`فُحصت ${S.length} لحظة في ${CK.secs.toFixed(0)} ث. نموذج الصفارة: CNN الجزء الأول (عمر). الكاميرا: YOLOv8n (أسامة)، ويفوته كثير من سيارات الإسعاف الخليجية. القاعدة: صفارة ≥ 0.8 أو 0.6·صفارة + 0.4·كاميرا ≥ 0.6، في فحصين من آخر ثلاثة. نموذج أولي لمقرر دراسي، لا يُستخدم في طوارئ حقيقية.`);
+ const dark=S.filter(s=>s.br<6).length>0.8*S.length;
+ $('ck-note').textContent=(dark?tr('Warning: the picture looked black, so this browser may not be able to decode this video (for example an iPhone HEVC .mov). Try converting it to MP4 (H.264). ','تنبيه: الصورة ظهرت سوداء، وقد لا يستطيع هذا المتصفح قراءة الفيديو (مثل ملف ‎.mov‎ بترميز HEVC من الآيفون). جرّب تحويله إلى MP4 (H.264). '):'')+(CK.audio?'':tr('No readable sound track, so only the camera was used. ','لا يوجد صوت مقروء، لذا استُخدمت الكاميرا فقط. '))+tr(`Scanned ${S.length} moments in ${CK.secs.toFixed(0)} s. Siren score = both siren models must agree: Part 1 CNN (Omar) and an ESC-50 model that also knows music and speech (geometric mean). Camera: YOLOv8n (Osama), which misses many Gulf ambulances. Rule: siren ≥ 0.8 or 0.6·siren + 0.4·camera ≥ 0.6, in 2 of the last 3 checks. A course prototype, not for real emergencies.`,`فُحصت ${S.length} لحظة في ${CK.secs.toFixed(0)} ث. نتيجة الصفارة = لازم يتفق نموذجا الصفارة: CNN الجزء الأول (عمر) ونموذج ESC-50 الذي يعرف الموسيقى والكلام (المتوسط الهندسي). الكاميرا: YOLOv8n (أسامة)، ويفوته كثير من سيارات الإسعاف الخليجية. القاعدة: صفارة ≥ 0.8 أو 0.6·صفارة + 0.4·كاميرا ≥ 0.6، في فحصين من آخر ثلاثة. نموذج أولي لمقرر دراسي، لا يُستخدم في طوارئ حقيقية.`);
 }
 function ckAt(t){if(!CK)return null;let b=null;for(const s of CK.steps){if(s.t<=t+1e-6)b=s;else break}return b}
 function ckTimeline(){
@@ -848,7 +850,7 @@ function initCheck(){
  new ResizeObserver(()=>ckTimeline()).observe($('ck-tl'));
 }
 initCheck();
-window.__cktest={loadOmar,omarSiren:a=>omarSiren(Float32Array.from(a)),analyze:ckAnalyze,state:()=>CK&&{n:CK.steps.length,alerts:CK.steps.filter(s=>s.alert).map(s=>+s.t.toFixed(2)),first:(CK.steps.find(s=>s.alert)||{}).t,maxS:Math.max(...CK.steps.map(s=>s.sir)),maxC:Math.max(...CK.steps.map(s=>s.cam)),verdict:$('ck-verdict').querySelector('b').textContent}};
+window.__cktest={sirenBoth:async a=>{const w=Float32Array.from(a);const o=await omarSiren(w),e=await sirenScore(w);return [o,e,Math.sqrt(o*e)]},loadOmar,omarSiren:a=>omarSiren(Float32Array.from(a)),analyze:ckAnalyze,state:()=>CK&&{n:CK.steps.length,alerts:CK.steps.filter(s=>s.alert).map(s=>+s.t.toFixed(2)),first:(CK.steps.find(s=>s.alert)||{}).t,maxS:Math.max(...CK.steps.map(s=>s.sir)),maxC:Math.max(...CK.steps.map(s=>s.cam)),verdict:$('ck-verdict').querySelector('b').textContent}};
 
 applyLang();show();
 }
