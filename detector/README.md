@@ -17,9 +17,25 @@ p = score_audio(window)   # window: 1-D numpy array, mono, 22,050 Hz, about 3 s
 
 Data: Large-scale Emergency Siren & Road Noise dataset (see the project plan).
 
-## Check on the part 2 demo clips
+## Out-of-domain test (ESC-50 fold 5)
 
-Run with part 2's camera model and the fusion rules (camera_fusion), 3 s windows every 0.2 s:
+400 everyday sounds the model never saw (8 sirens); the middle 3 s of each clip is scored, threshold 0.5.
+Measured on Colab on 2026-12-16 with [`camera_fusion/live_demo.ipynb`](../camera_fusion/live_demo.ipynb), section 4.
+
+| Test | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| All 400 clips (8 sirens) | 0.468 | 0.036 | 1.000 | 0.070 |
+| Balanced: 8 sirens + 8 random others (mean of 50 draws) | 0.740 | 0.668 | 1.000 | 0.798 |
+
+It finds all 8 sirens but also flags 213 of the 392 other sounds (confusion matrix: 179 correct "not siren",
+213 false "siren", 0 missed sirens, 8 found). Clock alarms, hens, roosters, crying babies, dogs and tooth brushing
+score higher on average than sirens: the model was trained on sirens vs. road noise only, so most loud tonal
+sounds look like sirens to it. The in-domain test numbers (Large-scale Emergency Siren & Road Noise test split)
+are to be added by Student 1.
+
+## Fusion with the camera (4 demo clips)
+
+Run with `camera_fusion/tools/fusion_final_siren.py` (results in `camera_fusion/results/final_siren/`):
 
 | Clip | Mean siren score |
 |---|---|
@@ -28,10 +44,8 @@ Run with part 2's camera model and the fusion rules (camera_fusion), 3 s windows
 | 3 normal traffic | 0.19 |
 | 4 white van (look-alike) | 0.19 |
 
-The alert screen (`camera_fusion/app/alert_screen.py`) now picks this model up automatically
-instead of the ESC-50 stand-in.
+Smart rule: both ambulance clips detected, **2.8 s** after the start of the clip; **1 false alarm** (white van)
+in 0.5 minutes of video without an ambulance (2.0 per minute). An earlier version of this README said "2.2 s mean
+time to alert": that average wrongly included the van's false alarm and is corrected here.
 
-With this model the fusion check on the 4 clips gives: `smart` rule 0 missed, 1 false alarm (white van clip),
-2.2 s mean time to alert; `either` 0 missed, 2 false alarms; `both` misses both ambulance clips.
-(With the ESC-50 stand-in, `smart` had 0 false alarms, so the van clip is worth a look.)
-Omar's own test accuracy / precision / recall still need to go into the main README results table.
+The alert screen (`camera_fusion/app/alert_screen.py`) and the website use this model.
