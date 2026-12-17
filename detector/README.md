@@ -17,6 +17,17 @@ p = score_audio(window)   # window: 1-D numpy array, mono, 22,050 Hz, about 3 s
 
 Data: Large-scale Emergency Siren & Road Noise dataset (see the project plan).
 
+## In-domain and new-data tests (Student 1, Colab)
+
+| Test | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Own test split, Large-scale Emergency Siren & Road Noise (from the training run) | 0.9792 | 0.9642 | 0.9933 | 0.9785 |
+| sireNNet (Shah & Singh 2023, doi 10.17632/j4ydzzv4kb.1), all 1,675 clips: 1,254 sirens, 421 traffic | 0.9690 | 0.9847 | 0.9737 | 0.9791 |
+| UrbanSound8K, mean of the 10 official folds | 0.5958 | 0.1724 | 0.7356 | 0.2760 |
+
+Both high scores are sirens vs. traffic noise only, the two classes the model was trained on.
+Saved by Student 1 as `siren_models/comparison_table.csv` in his Drive.
+
 ## Test on real street sounds (UrbanSound8K)
 
 All 8,732 UrbanSound8K clips (929 sirens), never seen in training; middle 3 s of each clip, threshold 0.5.
@@ -45,8 +56,7 @@ Measured on Colab on 2026-12-16 with [`camera_fusion/live_demo.ipynb`](../camera
 It finds all 8 sirens but also flags 213 of the 392 other sounds (confusion matrix: 179 correct "not siren",
 213 false "siren", 0 missed sirens, 8 found). Clock alarms, hens, roosters, crying babies, dogs and tooth brushing
 score higher on average than sirens: the model was trained on sirens vs. road noise only, so most loud tonal
-sounds look like sirens to it. The in-domain test numbers (Large-scale Emergency Siren & Road Noise test split)
-are to be added by Student 1 (his train/test split is needed: the dataset has no official split).
+sounds look like sirens to it. See the in-domain and sireNNet results above.
 
 ## Fusion with the camera (4 demo clips)
 
