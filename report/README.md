@@ -4,6 +4,7 @@ Conference paper for IMACS 2027, revised on 2026-12-17 after Dr. Naila Marir's r
 Main contribution: fusion of siren sound and camera; traffic forecasting and routing are one short section.
 
 - `SIREN_report.pdf`: the compiled paper
+- `SIREN_report_Dr.pdf` / `main_dr.tex`: same paper for Dr. Marir, with the code, demo video and website links on the title page
 - `main.tex`: source (IEEE `conference` class, `IEEEtran.cls` V1.8b included; references are written in `main.tex`)
 - `figures/`: figures used by the paper (`demo_signals_final.png` = scores with the final siren model)
 - `SIREN_report_overleaf.zip`: upload in Overleaf with New Project → Upload Project; compiler pdfLaTeX
