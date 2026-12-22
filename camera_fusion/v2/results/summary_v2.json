@@ -1,0 +1,355 @@
+{
+ "siren_dataset_split": {
+  "0": {
+   "dev": 140,
+   "test": 142,
+   "train": 620
+  },
+  "1": {
+   "dev": 135,
+   "test": 134,
+   "train": 663
+  }
+ },
+ "siren_test": {
+  "v1 \u00b7 UrbanSound8K fold 10 (all)": {
+   "n": 837.0,
+   "sirens": 83.0,
+   "accuracy": 0.583,
+   "precision": 0.154,
+   "recall": 0.711,
+   "F1": 0.253,
+   "roc_auc": 0.722
+  },
+  "v1 \u00b7 siren dataset test part": {
+   "n": 276.0,
+   "sirens": 134.0,
+   "accuracy": 0.967,
+   "precision": 0.956,
+   "recall": 0.978,
+   "F1": 0.967,
+   "roc_auc": 0.99
+  },
+  "v1 \u00b7 both together": {
+   "n": 1113.0,
+   "sirens": 217.0,
+   "accuracy": 0.678,
+   "precision": 0.365,
+   "recall": 0.876,
+   "F1": 0.515,
+   "roc_auc": 0.866
+  },
+  "v2 \u00b7 UrbanSound8K fold 10 (all)": {
+   "n": 837.0,
+   "sirens": 83.0,
+   "accuracy": 0.925,
+   "precision": 0.598,
+   "recall": 0.735,
+   "F1": 0.659,
+   "roc_auc": 0.95
+  },
+  "v2 \u00b7 siren dataset test part": {
+   "n": 276.0,
+   "sirens": 134.0,
+   "accuracy": 0.946,
+   "precision": 0.934,
+   "recall": 0.955,
+   "F1": 0.945,
+   "roc_auc": 0.987
+  },
+  "v2 \u00b7 both together": {
+   "n": 1113.0,
+   "sirens": 217.0,
+   "accuracy": 0.93,
+   "precision": 0.791,
+   "recall": 0.871,
+   "F1": 0.829,
+   "roc_auc": 0.974
+  }
+ },
+ "siren_flagged_per_class": {
+  "v1": {
+   "SirenDS:road noise": 0.042,
+   "SirenDS:siren": 0.978,
+   "UrbanSound8K:air_conditioner": 0.09,
+   "UrbanSound8K:car_horn": 0.758,
+   "UrbanSound8K:children_playing": 0.64,
+   "UrbanSound8K:dog_bark": 0.83,
+   "UrbanSound8K:drilling": 0.19,
+   "UrbanSound8K:engine_idling": 0.172,
+   "UrbanSound8K:gun_shot": 0.156,
+   "UrbanSound8K:jackhammer": 0.281,
+   "UrbanSound8K:siren": 0.711,
+   "UrbanSound8K:street_music": 0.77
+  },
+  "v2": {
+   "SirenDS:road noise": 0.063,
+   "SirenDS:siren": 0.955,
+   "UrbanSound8K:air_conditioner": 0.0,
+   "UrbanSound8K:car_horn": 0.0,
+   "UrbanSound8K:children_playing": 0.03,
+   "UrbanSound8K:dog_bark": 0.01,
+   "UrbanSound8K:drilling": 0.03,
+   "UrbanSound8K:engine_idling": 0.333,
+   "UrbanSound8K:gun_shot": 0.0,
+   "UrbanSound8K:jackhammer": 0.0,
+   "UrbanSound8K:siren": 0.735,
+   "UrbanSound8K:street_music": 0.03
+  }
+ },
+ "camera_v2_epochs": 80,
+ "camera_test": {
+  "v1 \u00b7 Roboflow v4 test": {
+   "precision": 0.966,
+   "recall": 0.816,
+   "F1": 0.885,
+   "mAP50": 0.889,
+   "false_alarm_images": NaN,
+   "false_alarm_rate": NaN
+  },
+  "v1 \u00b7 Bahrain test, fair": {
+   "precision": 0.585,
+   "recall": 0.292,
+   "F1": 0.389,
+   "mAP50": 0.338,
+   "false_alarm_images": NaN,
+   "false_alarm_rate": NaN
+  },
+  "v1 \u00b7 Bahrain test, strict (ambulance)": {
+   "precision": 0.288,
+   "recall": 0.281,
+   "F1": 0.285,
+   "mAP50": 0.196,
+   "false_alarm_images": NaN,
+   "false_alarm_rate": NaN
+  },
+  "v1 \u00b7 white vans (Open Images test)": {
+   "precision": NaN,
+   "recall": NaN,
+   "F1": NaN,
+   "mAP50": NaN,
+   "false_alarm_images": "1/63",
+   "false_alarm_rate": 0.016
+  },
+  "v1 \u00b7 look-alikes (v1 held-out)": {
+   "precision": NaN,
+   "recall": NaN,
+   "F1": NaN,
+   "mAP50": NaN,
+   "false_alarm_images": "2/194",
+   "false_alarm_rate": 0.01
+  },
+  "v2 \u00b7 Roboflow v4 test": {
+   "precision": 0.989,
+   "recall": 0.86,
+   "F1": 0.92,
+   "mAP50": 0.92,
+   "false_alarm_images": NaN,
+   "false_alarm_rate": NaN
+  },
+  "v2 \u00b7 Bahrain test, fair": {
+   "precision": 0.984,
+   "recall": 0.951,
+   "F1": 0.967,
+   "mAP50": 0.976,
+   "false_alarm_images": NaN,
+   "false_alarm_rate": NaN
+  },
+  "v2 \u00b7 Bahrain test, strict (ambulance)": {
+   "precision": 0.495,
+   "recall": 0.931,
+   "F1": 0.646,
+   "mAP50": 0.578,
+   "false_alarm_images": NaN,
+   "false_alarm_rate": NaN
+  },
+  "v2 \u00b7 white vans (Open Images test)": {
+   "precision": NaN,
+   "recall": NaN,
+   "F1": NaN,
+   "mAP50": NaN,
+   "false_alarm_images": "0/63",
+   "false_alarm_rate": 0.0
+  },
+  "v2 \u00b7 look-alikes (v1 held-out)": {
+   "precision": NaN,
+   "recall": NaN,
+   "F1": NaN,
+   "mAP50": NaN,
+   "false_alarm_images": "4/194",
+   "false_alarm_rate": 0.021
+  }
+ },
+ "rule_v2": {
+  "rule": "fusion_v2",
+  "warmup_s": 3.0,
+  "seen_and_heard": "siren>=0.5 and camera>=0.5",
+  "heard_only_siren": 0.8,
+  "heard_only_seconds": 1.0,
+  "smoother": "2 of last 3 checks",
+  "check_every_s": 0.2,
+  "camera_onnx_sha": "777b70f72e55946e",
+  "siren_pt_sha": "b24f1fe763985418",
+  "frozen_at": "2026-12-22 16:11:27"
+ },
+ "test_once": {
+  "siren_only \u00b7 models v2": {
+   "caught": "18/20",
+   "recall": 0.9,
+   "recall_95ci": [
+    0.699,
+    0.972
+   ],
+   "no_amb_clips_with_false_alarm": "5/20",
+   "false_alarms": 9,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 1.41,
+   "median_time_to_alert_s": 2.8,
+   "mean_time_to_alert_s": 3.14
+  },
+  "camera_only \u00b7 models v2": {
+   "caught": "15/20",
+   "recall": 0.75,
+   "recall_95ci": [
+    0.531,
+    0.888
+   ],
+   "no_amb_clips_with_false_alarm": "0/20",
+   "false_alarms": 0,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 0.0,
+   "median_time_to_alert_s": 0.2,
+   "mean_time_to_alert_s": 0.2
+  },
+  "fusion_v2 \u00b7 models v2": {
+   "caught": "17/20",
+   "recall": 0.85,
+   "recall_95ci": [
+    0.64,
+    0.948
+   ],
+   "no_amb_clips_with_false_alarm": "5/20",
+   "false_alarms": 6,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 0.94,
+   "median_time_to_alert_s": 3.2,
+   "mean_time_to_alert_s": 3.94
+  },
+  "old_smart \u00b7 models v2": {
+   "caught": "18/20",
+   "recall": 0.9,
+   "recall_95ci": [
+    0.699,
+    0.972
+   ],
+   "no_amb_clips_with_false_alarm": "5/20",
+   "false_alarms": 8,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 1.25,
+   "median_time_to_alert_s": 2.7,
+   "mean_time_to_alert_s": 3.09
+  },
+  "siren_only \u00b7 models v1": {
+   "caught": "18/20",
+   "recall": 0.9,
+   "recall_95ci": [
+    0.699,
+    0.972
+   ],
+   "no_amb_clips_with_false_alarm": "16/20",
+   "false_alarms": 25,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 3.91,
+   "median_time_to_alert_s": 1.5,
+   "mean_time_to_alert_s": 2.87
+  },
+  "camera_only \u00b7 models v1": {
+   "caught": "4/20",
+   "recall": 0.2,
+   "recall_95ci": [
+    0.081,
+    0.416
+   ],
+   "no_amb_clips_with_false_alarm": "0/20",
+   "false_alarms": 0,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 0.0,
+   "median_time_to_alert_s": 3.2,
+   "mean_time_to_alert_s": 3.95
+  },
+  "fusion_v2 \u00b7 models v1": {
+   "caught": "13/20",
+   "recall": 0.65,
+   "recall_95ci": [
+    0.433,
+    0.819
+   ],
+   "no_amb_clips_with_false_alarm": "11/20",
+   "false_alarms": 18,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 2.81,
+   "median_time_to_alert_s": 3.6,
+   "mean_time_to_alert_s": 4.46
+  },
+  "old_smart \u00b7 models v1": {
+   "caught": "17/20",
+   "recall": 0.85,
+   "recall_95ci": [
+    0.64,
+    0.948
+   ],
+   "no_amb_clips_with_false_alarm": "13/20",
+   "false_alarms": 24,
+   "minutes_without_ambulance": 6.4,
+   "false_alarms_per_min": 3.75,
+   "median_time_to_alert_s": 3.0,
+   "mean_time_to_alert_s": 4.18
+  }
+ },
+ "test_per_category_v2": {
+  "camera_only": {
+   "A1_seen_and_heard": "6/6 caught",
+   "A2_seen_heard_plus_horn_music": "4/4 caught",
+   "A3_hidden_heard_only": "0/5 caught",
+   "A4_seen_faint_siren": "5/5 caught",
+   "N1_normal_traffic": "0 false alarms",
+   "N2_white_van": "0 false alarms",
+   "N3_car_horns": "0 false alarms",
+   "N4_music_children_dogs": "0 false alarms",
+   "N5_white_van_plus_horn": "0 false alarms"
+  },
+  "fusion_v2": {
+   "A1_seen_and_heard": "6/6 caught",
+   "A2_seen_heard_plus_horn_music": "3/4 caught",
+   "A3_hidden_heard_only": "3/5 caught",
+   "A4_seen_faint_siren": "5/5 caught",
+   "N1_normal_traffic": "2 false alarms",
+   "N2_white_van": "2 false alarms",
+   "N3_car_horns": "0 false alarms",
+   "N4_music_children_dogs": "0 false alarms",
+   "N5_white_van_plus_horn": "1 false alarms"
+  },
+  "old_smart": {
+   "A1_seen_and_heard": "6/6 caught",
+   "A2_seen_heard_plus_horn_music": "3/4 caught",
+   "A3_hidden_heard_only": "4/5 caught",
+   "A4_seen_faint_siren": "5/5 caught",
+   "N1_normal_traffic": "2 false alarms",
+   "N2_white_van": "2 false alarms",
+   "N3_car_horns": "0 false alarms",
+   "N4_music_children_dogs": "0 false alarms",
+   "N5_white_van_plus_horn": "1 false alarms"
+  },
+  "siren_only": {
+   "A1_seen_and_heard": "6/6 caught",
+   "A2_seen_heard_plus_horn_music": "3/4 caught",
+   "A3_hidden_heard_only": "4/5 caught",
+   "A4_seen_faint_siren": "5/5 caught",
+   "N1_normal_traffic": "2 false alarms",
+   "N2_white_van": "2 false alarms",
+   "N3_car_horns": "0 false alarms",
+   "N4_music_children_dogs": "0 false alarms",
+   "N5_white_van_plus_horn": "1 false alarms"
+  }
+ }
+}
