@@ -6,6 +6,12 @@ Student 2's steps 1–17 in the 4-student SIREN plan: camera model, fusion, the 
 
 Everything for this part stays in this folder.
 
+> **v2 (22 Dec 2026, after Dr. Marir's review):** retrained camera (Bahrain + white vans) and siren models, **rule v2**
+> (3-s warm-up, longer siren when the camera sees nothing, never camera alone) and a **one-time test on 40 new clips**:
+> fusion 17/20 ambulances caught, 0.94 false alarms/min; siren only 18/20, 1.41/min; camera only 15/20, 0/min.
+> See [`v2/README.md`](v2/README.md). The app (`detector/camera.py`, `app/alert_screen.py`) now uses the v2 models
+> when present and rule v2 by default; the v1 results below are kept as the earlier version.
+
 ```
 camera_fusion/
   camera_fusion.ipynb      the one notebook, run top to bottom (Colab, T4 GPU), with the outputs of the full run:
