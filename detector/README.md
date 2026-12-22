@@ -7,7 +7,8 @@ A small CNN that hears a siren. Input: 3 s of mono audio at 22,050 Hz. It turns 
 |---|---|
 | `audio_model.py` | `SirenCNN` (4 conv blocks 16→32→64→128, global average pool, 1 output) and `score_audio(window)` |
 | `audio.py` | the name the alert screen looks for; it re-exports `score_audio` from `audio_model.py` |
-| `models/siren_cnn.pt` | trained weights (state dict) |
+| `models/siren_cnn.pt` | v1 trained weights (state dict, Omar) |
+| `models/siren_cnn_v2.pt` | **v2** weights: same network, retrained with horns, dogs, music, children and other street sounds as "not siren" (see [`camera_fusion/v2/`](../camera_fusion/v2/README.md)). `audio_model.py` loads v2 when it is present; set `SIREN_AUDIO_WEIGHTS=siren_cnn.pt` for v1 |
 | `models/norm.json` | spectrogram mean / std used in training |
 
 ```python
@@ -16,6 +17,32 @@ p = score_audio(window)   # window: 1-D numpy array, mono, 22,050 Hz, about 3 s
 ```
 
 Data: Large-scale Emergency Siren & Road Noise dataset (see the project plan).
+
+## v2 (retrained after Dr. Marir's review)
+
+Held-out test, threshold 0.5. UrbanSound8K fold 10 and 15% of the siren dataset were never used in training.
+
+| Test | Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|---|
+| UrbanSound8K fold 10 (837 clips, 83 sirens) | v1 | 0.583 | 0.154 | 0.711 | 0.253 | 0.722 |
+| | **v2** | **0.925** | **0.598** | **0.735** | **0.659** | **0.950** |
+| Siren dataset, our test 15% (276 files) | v1* | 0.967 | 0.956 | 0.978 | 0.967 | 0.990 |
+| | v2 | 0.946 | 0.934 | 0.955 | 0.945 | 0.987 |
+
+| ESC-50, all 2,000 clips (40 sirens), never used by either model | v1 | 0.467 | 0.035 | 0.975 | 0.068 | 0.843 |
+| | v2 | 0.976 | 0.431 | 0.700 | 0.533 | 0.903 |
+
+\* v1 may have trained on some of these files (Omar's split is not known).
+
+v2 is stricter: it hears 28 of the 40 ESC-50 sirens (v1: 39). On the 4 old demo clips, where a siren is mixed with a
+loud engine, it stays below 0.27 (v1: 0.99).
+
+Called "siren" by v1 → v2 on fold 10:
+- car horn 76% → 0%;
+- dog bark 83% → 1%;
+- street music 77% → 3%;
+- children playing 64% → 3%;
+- engine idling 17% → **33%** (worse).
 
 ## In-domain and new-data tests (Student 1, Colab)
 

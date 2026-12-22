@@ -17,7 +17,10 @@ class SirenCNN(nn.Module):
         return self.out(self.pool(self.features(x)).flatten(1))
 
 _model = SirenCNN()
-_model.load_state_dict(torch.load(os.path.join(_DIR, 'siren_cnn.pt'), map_location='cpu'))
+# v2 (retrained with horns, dogs, music, children as "not siren", see camera_fusion/v2/) is used when present;
+# set SIREN_AUDIO_WEIGHTS=siren_cnn.pt to use Omar's original v1.
+WEIGHTS = os.environ.get('SIREN_AUDIO_WEIGHTS') or ('siren_cnn_v2.pt' if os.path.exists(os.path.join(_DIR, 'siren_cnn_v2.pt')) else 'siren_cnn.pt')
+_model.load_state_dict(torch.load(os.path.join(_DIR, WEIGHTS), map_location='cpu'))
 _model.eval()
 _norm = json.load(open(os.path.join(_DIR, 'norm.json')))
 
