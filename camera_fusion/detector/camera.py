@@ -3,12 +3,26 @@ import os
 from collections import deque
 import numpy as np, cv2, onnxruntime as ort
 HERE = os.path.dirname(os.path.abspath(__file__))
-SESSION = ort.InferenceSession(os.path.join(HERE, "..", "models", "emergency_yolov8n.onnx"), providers=["CPUExecutionProvider"])
+# v2 (retrained with Bahrain ambulances and white vans, see camera_fusion/v2/) is used when present;
+# set SIREN_CAMERA_ONNX=emergency_yolov8n.onnx to use v1.
+_MODELS = os.path.join(HERE, "..", "models")
+def _join_parts(name):
+    """The v2 model is stored in git as name.part0, name.part1, ... (each under 3.5 MB); join them once."""
+    path = os.path.join(_MODELS, name)
+    parts = sorted((f for f in os.listdir(_MODELS) if f.startswith(name + ".part")), key=lambda f: int(f.rsplit("part", 1)[1]))
+    if not os.path.exists(path) and parts:
+        with open(path + ".tmp", "wb") as out:
+            for f in parts: out.write(open(os.path.join(_MODELS, f), "rb").read())
+        os.replace(path + ".tmp", path)
+_join_parts("emergency_yolov8n_v2.onnx")
+CAMERA_ONNX = os.environ.get("SIREN_CAMERA_ONNX") or ("emergency_yolov8n_v2.onnx" if os.path.exists(os.path.join(_MODELS, "emergency_yolov8n_v2.onnx")) else "emergency_yolov8n.onnx")
+SESSION = ort.InferenceSession(os.path.join(_MODELS, CAMERA_ONNX), providers=["CPUExecutionProvider"])
 INPUT_NAME = SESSION.get_inputs()[0].name
 IMG_SIZE = 416
 TH_EITHER, TH_BOTH = 0.5, 0.7
 HOLD_SECONDS, CYCLE = 10, 20
-BEST_RULE = 'smart'
+BEST_RULE = 'v2'
+HEARD_ONLY_S = 1.0      # rule v2: seconds of siren >= 0.8 needed when the camera sees nothing (chosen on 12 dev clips, frozen)
 
 
 def letterbox(img, size=416):
@@ -68,6 +82,22 @@ def fuse(video_conf, audio_conf, rule="smart"):
             return True
         return 0.6 * audio_conf + 0.4 * video_conf >= 0.6
     raise ValueError(rule)
+
+
+class FusionV2:
+    """Rule v2 (after Dr. Marir's review, frozen before the one-time test; see camera_fusion/v2/README.md):
+    * no decision until the microphone has a full 3 s of sound (t >= 3 s);
+    * seen and heard: siren >= 0.5 and camera >= 0.5;
+    * heard only: if the camera sees nothing, the siren must stay >= 0.8 for HEARD_ONLY_S seconds in a row;
+    * the camera alone never raises an alert. Use with AlertSmoother (2 of the last 3 checks)."""
+    def __init__(self, heard_only_s=None, warmup_s=3.0, step_s=0.2):
+        self.need = int(round((heard_only_s if heard_only_s is not None else HEARD_ONLY_S) / step_s))
+        self.warmup, self.run = warmup_s, 0
+    def update(self, t, camera, siren):
+        if t < self.warmup:
+            return False
+        self.run = self.run + 1 if siren >= 0.8 else 0
+        return (siren >= 0.5 and camera >= 0.5) or self.run >= self.need
 
 
 class AlertSmoother:
