@@ -194,3 +194,10 @@ Per category, models v2:
 | `results/test_once_v2.csv`, `test_summary_v2.csv`, `test_per_category_v2.csv`, `test_signals_v1.csv`, `test_signals_v2.csv` | the one-time test, per clip and every 0.2 s |
 | `results/summary_v2.json` | all key numbers |
 | `../../detector/models/siren_cnn_v2.pt`, `../models/emergency_yolov8n_v2.onnx` (+ `.pt`) | the v2 models (the app uses them when present) |
+
+## Check your own video
+
+* **Colab:** [open `SIREN_v2_check_your_video.ipynb` in Colab](https://colab.research.google.com/github/AhmadBaabod/SIREN/blob/main/camera_fusion/v2/SIREN_v2_check_your_video.ipynb), Runtime → Run all, upload a video **with sound**. No GPU needed.
+* **Local:** `python camera_fusion/v2/check_video.py my_video.mp4` (needs ffmpeg). Writes `my_video_checked.mp4` (boxes, scores, alert banner),
+  `my_video_timeline.png` and `my_video_checks.csv` (one row per 0.2-s check).
+* Same models and frozen rule v2 as the one-time test; on test clip `A3_hidden_heard_only_02` it gives the same first alert (7.4 s).
