@@ -197,7 +197,7 @@ nav .gh{flex:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,2
 <div class="alert" id="lv-alert"><b data-t="lv.none">No emergency</b><span id="lv-alert-s"></span></div>
 <div class="meter"><div class="top"><span data-t="lv.cam">Camera (YOLOv8n)</span><span id="lv-cam-v">0.00</span></div><div class="track"><div class="fill" id="lv-cam"></div></div></div>
 <div class="meter"><div class="top"><span data-t="lv.sir">Siren (audio CNN)</span><span id="lv-sir-v">0.00</span></div><div class="track"><div class="fill" id="lv-sir"></div><div class="mark" style="left:80%"></div></div></div>
-<div class="meter"><div class="top"><span data-t="lv.fus">Fused score 0.6·siren + 0.4·camera</span><span id="lv-fus-v">0.00</span></div><div class="track"><div class="fill" id="lv-fus"></div><div class="mark" style="left:60%"></div></div><small data-t="lv.rule">Alert when siren ≥ 0.8 or fused ≥ 0.6, in 2 of the last 3 checks.</small></div>
+<div class="meter"><div class="top"><span data-t="lv.fus">Siren held ≥ 0.8 (heard only)</span><span id="lv-fus-v">0.0 s</span></div><div class="track"><div class="fill" id="lv-fus"></div><div class="mark" style="left:99%"></div></div><small data-t="lv.rule">Rule v2: no decision in the first 3 s; alert when siren ≥ 0.5 and camera ≥ 0.5, or when the siren stays ≥ 0.8 for 1 s; never the camera alone; 2 of the last 3 checks.</small></div>
 <div class="light"><div class="lamp"><i class="r" id="lv-r"></i><i class="g" id="lv-g"></i></div><div><b id="lv-ls">NORMAL</b><span id="lv-ld"></span></div></div>
 </div>
 </div>
@@ -354,17 +354,17 @@ input[type=range]{accent-color:#7b1e3a;width:100%;min-height:44px}
 <h2 data-t="res.h">Results: strong on the test sets, honest about the gaps</h2>
 <div class="res">
 <article><h3>Camera detector</h3><span class="who">Part 2 · Osama Abutaha</span>
-<div class="figs"><div><b>0.889</b><span>mAP@0.5, Roboflow test</span></div><div><b>0.35</b><span>recall on unseen Bahrain data</span></div><div><b>2.1%</b><span>look-alikes flagged (4/194)</span></div></div>
-<p>F1 by test set. The Bahrain images were never seen in training: the model finds only about 35% of the emergency vehicles there and misses about 65%.</p><div class="bars" id="b-cam"></div>
+<div class="figs"><div><b>0.95</b><span>recall, held-out Gulf (Bahrain) test (v1: 0.29)</span></div><div><b>0/63</b><span>held-out white vans flagged</span></div><div><b>0.920</b><span>F1, Roboflow test</span></div></div>
+<p>F1 by test set. v2 was retrained with the Bahrain training images and with white vans as "not ambulance"; the Bahrain test images were never used in training. Counting only the ambulance class, v2 finds 93% of the ambulances but also marks fire trucks and police cars (precision 0.50).</p><div class="bars" id="b-cam"></div>
 <p class="note">Noor et al. used different images, so it is a reference, not a head-to-head comparison.</p></article>
 <article><h3>Fusion rule</h3><span class="who">Part 2 · Osama Abutaha</span>
-<div class="figs"><div><b>2/2</b><span>ambulance clips detected</span></div><div><b>1</b><span>false alarm in 0.5 min (white van)</span></div><div><b>2.8 s</b><span>time to alert</span></div></div>
-<p>False alarms per minute on four 15-second demo clips (2 with an ambulance, 2 without; 0.5 minutes without an ambulance). With Student 1's siren model the smart rule caught both ambulances, including the hidden one, and stayed quiet in normal traffic, but raised one false alarm on the white van, which the camera scored about 0.8.</p><div class="bars" id="b-fus"></div>
-<p class="note">"Either" raised 2 false alarms (4.0 per minute); "both" missed both ambulances. Four clips are a demonstration, not a benchmark, and the clips are simulated scenes. The whole detector (camera + siren + fusion) takes 43–48 ms per check on a 2-core CPU (median, 3 runs).</p></article>
+<div class="figs"><div><b>17/20</b><span>ambulances caught, 40 new clips</span></div><div><b>0.94</b><span>false alarms per minute</span></div><div><b>3.2 s</b><span>median time to alert</span></div></div>
+<p>False alarms per minute in a one-time test on 40 new 15-second clips (20 with an ambulance, including 5 hidden ones, faint sirens, horns, music and white vans), with rule v2 frozen before the clips were made. Siren only caught 18/20 at 1.41 per minute; camera only caught 15/20 with no false alarm but missed all 5 hidden ambulances; fusion caught 17/20 at 0.94 per minute.</p><div class="bars" id="b-fus"></div>
+<p class="note">All 6 fusion false alarms were "heard only" alerts on engine sound. With 20 clips per group the differences are not statistically significant, and the clips are built scenes, not junction video. The 4 clip buttons in the live console are clip 02 of four kinds from this test. The whole detector takes 53–62 ms per check on a 2-core CPU.</p></article>
 <article><h3>Siren detector</h3><span class="who">Part 1 · Omar</span>
-<p>Omar's CNN on mel spectrograms, trained on the Large-scale Emergency Siren &amp; Road Noise data (Asif et al. 2022 report about 97%). Tested on 8,732 real street recordings it never saw (UrbanSound8K), it finds 75% of the sirens but also flags most car horns, dog barks and street music.</p>
-<div class="figs"><div><b>75%</b><span>street sirens found (699/929)</span></div><div><b>79%</b><span>car horns flagged as siren</span></div><div><b>0.693</b><span>F1, balanced test</span></div></div>
-<p class="note">Out-of-domain tests (UrbanSound8K, ESC-50). Sound alone is not enough: this is why the camera is needed.</p></article>
+<p>Omar's CNN on mel spectrograms (v1 trained on sirens vs. road noise; Asif et al. 2022 report about 97%). v2 is the same network retrained with horns, dogs, music, children and other street sounds as "not siren". On held-out street recordings (UrbanSound8K fold 10) its F1 rose from 0.25 to 0.66.</p>
+<div class="figs"><div><b>0.66</b><span>F1, held-out street sounds (v1: 0.25)</span></div><div><b>0%</b><span>car horns flagged (v1: 76%)</span></div><div><b>70%</b><span>ESC-50 sirens heard (v1: 97.5%)</span></div></div>
+<p class="note">v2 is stricter: it hears fewer sirens from other recordings, misses sirens masked by a loud engine, and flags 33% of engine idling. Sound alone is not enough: this is why the camera is needed.</p></article>
 <article><h3>Traffic forecasting</h3><span class="who">Part 3 · Ahmad Baabod</span>
 <div class="figs"><div><b>2.69</b><span>mph error, 15 min ahead</span></div><div><b>3.05</b><span>at 30 min</span></div><div><b>207</b><span>sensors, METR-LA</span></div></div>
 <p>Test masked MAE at 15 minutes (lower is better). Our MTGNN (one run) reaches the error its paper reports and is better than DCRNN; newer models such as STAEformer (2.65) are better.</p><div class="bars" id="b-mae"></div></article>
@@ -372,8 +372,8 @@ input[type=range]{accent-color:#7b1e3a;width:100%;min-height:44px}
 <div class="figs"><div><b>34.8%</b><span>of all 500 pairs faster (174)</span></div><div><b>1,515</b><span>sensor links</span></div><div><b>221</b><span>tests pass</span></div></div>
 <p>When MTGNN chose a different route, it was faster under the speeds recorded 15 minutes later in 174 of 272 cases (64% of changed routes, 34.8% of all 500 pairs). The median gain is only 0.038 min (2.3 s) and the test covers only 5 time windows, so the gain is small.</p><div class="bars" id="b-route"></div></article>
 <article><h3>What it can't do yet</h3><span class="who">Whole team</span>
-<p>Traffic data is recorded, not live, and routes run between sensors, not GPS streets. The camera model misses most Gulf ambulances (Bahrain recall 0.35). The siren model flags many non-siren sounds, the fusion test has only 4 clips, and the smart rule raised one false alarm on the white van. The traffic light is simulated. The routing test is small.</p>
-<p><b style="color:var(--ink)">Next:</b> test the fusion on about 40 new clips with fixed thresholds, retrain the camera with Gulf ambulance images, and train the siren model with everyday non-siren sounds.</p></article>
+<p>Traffic data is recorded, not live, and routes run between sensors, not GPS streets. The 40 test clips are still pictures with mixed-in sound, and 20 clips per group are too few for firm rates. Siren v2 hears engines as sirens in 33% of cases, which caused all 6 fusion false alarms, and it misses some sirens from other recordings. The traffic light is simulated. The routing test is small.</p>
+<p><b style="color:var(--ink)">Next:</b> train the siren model with more siren sources and with sirens mixed under engines, and test on real junction video.</p></article>
 </div>
 </div></section>
 
@@ -435,8 +435,8 @@ const team=[["Student 1","Omar","Siren detector","detector/ · app/","ok","Merge
 document.getElementById('cards').innerHTML=team.map(t=>`<div class="card"><span class="n">${t[0]}</span><h3>${t[1]}</h3><p class="part">${t[2]}</p><code>${t[3]}</code><span class="tag ${t[4]}">${t[5]}</span></div>`).join('');
 const bars=(id,rows,max,fmt)=>{document.getElementById(id).innerHTML=rows.map(r=>`<div class="bar${r[2]?' hi':''}"><span>${r[0]}</span><i><s style="width:${(r[1]/max*100).toFixed(1)}%"></s></i><em>${fmt(r[1])}</em></div>`).join('')};
 const f2=v=>v.toFixed(2),f3=v=>v.toFixed(3);
-bars('b-cam',[["Noor et al. 2024",0.967],["Ours, Roboflow test",0.885,1],["Ours, Bahrain",0.441],["Bahrain, ambulance only",0.341]],1,f3);
-bars('b-fus',[["Either sensor",4.0],["Both sensors",0],["Smart rule",2.0,1]],4.0,f2);
+bars('b-cam',[["Noor et al. 2024",0.967],["v2, Roboflow test",0.920,1],["v1, Bahrain test",0.389],["v2, Bahrain test",0.967,1]],1,f3);
+bars('b-fus',[["Siren only",1.41],["Camera only",0],["Fusion, rule v2",0.94,1]],1.5,f2);
 bars('b-mae',[["Repeat last reading",3.50],["T-GCN",3.45],["LSTM",3.01],["DCRNN paper",2.77],["T-GCN v2",2.74],["MTGNN",2.69,1]],3.5,f2);
 bars('b-route',[["MTGNN route faster",174,1],["MTGNN route not faster",98]],272,v=>String(v));
 const cmds=[["Route advisor app (smart_route_advisor/)","streamlit run app.py"],["Route advisor tests (smart_route_advisor/)","python -m pytest tests -q"],["Camera + fusion alert screen (camera_fusion/)","streamlit run app/alert_screen.py"],["Traffic forecasting (traffic_predictor/)","Open traffic_predictor.ipynb in Colab and run it top to bottom"]];
@@ -605,7 +605,7 @@ const AR={
 's1.h':'السمع','s1.p':'شبكة CNN على مخطط mel الطيفي تستمع للصفارات قبل أن تظهر المركبة.','s2.h':'الرؤية والقرار','s2.p':'يجد YOLOv8n المركبة، وتدمج قاعدة الدمج النتيجتين في تنبيه واحد وتبقي الإشارة خضراء.','s3.h':'التنبؤ','s3.p':'يتنبأ MTGNN بالسرعات عند 207 حساسات من 5 إلى 60 دقيقة مقدمًا.','s4.h':'المسار','s4.p':'يجد مستشار المسار أسرع طريق حسب التنبؤ ويقارنه بطريق مبني على السرعات الحالية.','s.go':'جرّبه',
 'lv.h':'عقل التقاطع الذكي: لوحة التحكم المباشرة','lv.p':'شغّل فيديو التقاطع مع الصوت. يرسم نموذج الكاميرا المربعات، ويقيّم نموذج الصفارة الصوت، وتطلق قاعدة الدمج تنبيهًا مع الوقت. عند التنبيه تتحول الإشارة إلى الأولوية ويخطط مستشار المسار أسرع طريق حسب التنبؤ.',
 'lv.sim':'سيناريو محاكاة: مقاطع العرض صور ثابتة مع صوت ممزوج، وبيانات المرور من حساسات لوس أنجلوس (2012). توضع سيارة الإسعاف عند حساس مختار من METR-LA. هذا ليس تقاطعًا حيًا ولا إشارة ضوئية حقيقية.',
-'lv.none':'لا توجد حالة طوارئ','lv.cam':'الكاميرا (YOLOv8n)','lv.sir':'الصفارة (CNN صوتي)','lv.fus':'النتيجة المدمجة 0.6·صفارة + 0.4·كاميرا','lv.rule':'تنبيه عندما تكون الصفارة ≥ 0.8 أو النتيجة المدمجة ≥ 0.6، في فحصين من آخر ثلاثة.',
+'lv.none':'لا توجد حالة طوارئ','lv.cam':'الكاميرا (YOLOv8n)','lv.sir':'الصفارة (CNN صوتي)','lv.fus':'الصفارة ثابتة ≥ 0.8 (سماع فقط)','lv.rule':'القاعدة v2: لا قرار في أول 3 ثوانٍ؛ تنبيه عندما تكون الصفارة ≥ 0.5 والكاميرا ≥ 0.5، أو عندما تبقى الصفارة ≥ 0.8 لمدة ثانية؛ لا تنبيه من الكاميرا وحدها؛ فحصان من آخر ثلاثة.',
 'lv.amb':'سيارة الإسعاف عند الحساس','lv.dst':'حساس الوجهة','lv.win':'وقت بيانات المرور المسجلة','lv.ahead':'التنبؤ مقدمًا','lv.log':'سجل الأحداث','lv.copy':'نسخ السجل',
 'ck.h':'افحص فيديو: هل هي حالة طوارئ؟','ck.p':'ارفع فيديو لتقاطع مع الصوت. يفحصه SIREN من البداية للنهاية بنموذج الكاميرا (YOLOv8n) ونموذج الصفارة (الجزء الأول)، ويطبق قاعدة الدمج، ويخبرك هل توجد مركبة طوارئ. الفيديو يبقى على جهازك: النماذج تعمل في هذا المتصفح.','ck.drop':'اسحب الفيديو هنا أو اضغط للاختيار','ck.types':'MP4 أو MOV أو WebM. المقاطع القصيرة (أقل من دقيقة) أسرع.','ck.pick':'اختر فيديو','ck.k1':'نتيجة الصفارة','ck.k2':'نتيجة الكاميرا','ck.k3':'تنبيه (قاعدة الدمج)','ck.again':'افحص فيديو آخر','ck.copy':'نسخ النتيجة',
 'lv.c1':'وقت المقطع','lv.c2':'الكاميرا','lv.c3':'الصفارة','lv.c4':'القرار','lv.c5':'الإشارة','lv.c6':'المسار',
@@ -636,8 +636,12 @@ const ST={N:'NORMAL',P:'PRIORITY',H:'HOLD'};
 const stName=s=>tr({NORMAL:'Normal cycle',PRIORITY:'Priority: green for the emergency vehicle',HOLD:'Hold: green kept 10 s after the alert'}[s],{NORMAL:'الدورة العادية',PRIORITY:'أولوية: أخضر لمركبة الطوارئ',HOLD:'تثبيت: يبقى الأخضر 10 ثوانٍ بعد التنبيه'}[s]);
 class Smoother{constructor(){this.l=[]}update(d){this.l.push(!!d);if(this.l.length>3)this.l.shift();return this.l.filter(Boolean).length>=2}}
 class Light{constructor(){this.state='NORMAL';this.h=null}update(a,t){if(this.state==='NORMAL'&&a)this.state='PRIORITY';else if(this.state==='PRIORITY'&&!a){this.state='HOLD';this.h=t}else if(this.state==='HOLD'){if(a)this.state='PRIORITY';else if(t-this.h>=10)this.state='NORMAL'}return this.state!=='NORMAL'?'green':(t%20)<10?'green':'red'}}
-const fuseSmart=(c,s)=>s>=.8||.6*s+.4*c>=.6;
-let lvSm=new Smoother(),lvTL=new Light();
+const fuseSmart=(c,s)=>s>=.8||.6*s+.4*c>=.6;   // v1 rule, kept for reference
+// Rule v2 (camera_fusion/detector/camera.py FusionV2): no decision before 3 s; siren >= 0.5 and camera >= 0.5,
+// or siren >= 0.8 for 1 s in a row; never the camera alone. Then 2 of the last 3 checks (Smoother).
+class RuleV2{constructor(step){this.need=Math.max(1,Math.round(1/(step||0.2)));this.run=0;this.held=0}
+ update(t,c,s){if(t<3){this.held=0;return false}this.run=s>=.8?this.run+1:0;this.held=this.run/this.need;return (s>=.5&&c>=.5)||this.run>=this.need}}
+let lvSm=new Smoother(),lvTL=new Light(),lvRule=new RuleV2(0.2),lvHeld=0;
 async function initLive(){
  if(L)return;
  L=await (await fetch('live.json')).json();
@@ -656,9 +660,9 @@ async function initLive(){
  v.addEventListener('play',()=>{if(v.currentTime<0.05)lvReset()});
  pickClip(CLIPS[0][0]);lvPlan(false);
 }
-function lvReset(){lvLast=-1;lvPrev=false;lvLog=[];lvRoute=null;lvCur=null;lvSm=new Smoother();lvTL=new Light();lvLastT=-1;lvPlan(false);lvRender()}
+function lvReset(){lvLast=-1;lvPrev=false;lvLog=[];lvRoute=null;lvCur=null;lvSm=new Smoother();lvTL=new Light();lvRule=new RuleV2(0.2);lvHeld=0;lvLastT=-1;lvPlan(false);lvRender()}
 function pickClip(n){lvMode='replay';lvClip=n;const v=$('lv-v');v.src='clips/'+n+'.mp4';v.load();for(const b of $('lv-clips').querySelectorAll('button[data-c]'))b.classList.toggle('on',b.dataset.c===n);
- $('lv-src').textContent=tr('Replay of our real pipeline: YOLOv8n ONNX boxes, the Part 1 siren CNN and the smart fusion rule were run on this clip, every 3rd frame, and are shown in sync with the video.','إعادة تشغيل لخط المعالجة الحقيقي: تم تشغيل YOLOv8n ONNX ونموذج الصفارة (الجزء الأول) وقاعدة الدمج الذكية على هذا المقطع، كل ثالث إطار، وتظهر النتائج متزامنة مع الفيديو.');lvReset()}
+ $('lv-src').textContent=tr('Replay of our real pipeline: YOLOv8n v2 ONNX boxes, the siren CNN v2 and fusion rule v2 were run on this clip (from the 40-clip test), every 3rd frame, and are shown in sync with the video.','إعادة تشغيل لخط المعالجة الحقيقي: تم تشغيل YOLOv8n v2 ONNX ونموذج الصفارة v2 وقاعدة الدمج v2 على هذا المقطع (من اختبار المقاطع الأربعين)، كل ثالث إطار، وتظهر النتائج متزامنة مع الفيديو.');lvReset()}
 function lvTick(){const v=$('lv-v');lvLoop=!v.paused&&!v.ended;
  if(lvMode==='replay'&&L&&lvClip){const S=L[lvClip].steps,t=v.currentTime;let k=lvLast;while(k+1<S.length&&S[k+1][0]<=t+1e-6)k++;
   if(k<lvLast){lvReset();k=-1;while(k+1<S.length&&S[k+1][0]<=t+1e-6)k++}
@@ -667,7 +671,7 @@ function lvTick(){const v=$('lv-v');lvLoop=!v.paused&&!v.ended;
  $('lv-t').textContent=v.currentTime.toFixed(1)+' s'+(lvFps?` · ${lvFps}`:'');
  if(lvLoop)requestAnimationFrame(lvTick)}
 function lvApply(s){
- lvCur=s;
+ lvCur=s;lvHeld=(s.t>=3&&s.sir>=.8)?lvHeld+1:0;
  if(s.alert&&!lvPrev){const r=lvPlan(true);lvLog.push({t:s.t,cam:s.cam,sir:s.sir,dec:'ALERT',light:s.state,route:r})}
  if(!s.alert&&lvPrev)lvLog.push({t:s.t,cam:s.cam,sir:s.sir,dec:'CLEARED',light:s.state,route:'-'});
  lvPrev=s.alert;lvRender()}
@@ -676,8 +680,9 @@ function lvRender(){
  const W=v.videoWidth||640,H=v.videoHeight||480;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
  x.clearRect(0,0,W,H);x.lineWidth=Math.max(2,W/200);x.font=`600 ${Math.max(13,W/45)}px Inter,sans-serif`;
  for(const b of s.boxes||[]){x.strokeStyle='#4aa1e6';x.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1]);const lab=`emergency vehicle ${b[4].toFixed(2)}`;x.fillStyle='#4aa1e6';x.fillRect(b[0],Math.max(0,b[1]-24),x.measureText(lab).width+10,22);x.fillStyle='#fff';x.fillText(lab,b[0]+5,Math.max(16,b[1]-8))}
- const fu=.6*s.sir+.4*s.cam;
+ const fu=Math.min(1,lvHeld/5);
  for(const [id,val] of [['cam',s.cam],['sir',s.sir],['fus',fu]]){$('lv-'+id).style.width=(Math.min(1,val)*100)+'%';$('lv-'+id+'-v').textContent=val.toFixed(2)}
+ $('lv-fus-v').textContent=(lvHeld*0.2).toFixed(1)+' s';
  const a=$('lv-alert');a.classList.toggle('on',s.alert);
  const first=lvLog.filter(r=>r.dec==='ALERT').slice(-1)[0];
  a.querySelector('b').textContent=s.alert?tr('EMERGENCY VEHICLE ALERT','تنبيه: مركبة طوارئ'):tr('No emergency','لا توجد حالة طوارئ');
@@ -712,14 +717,15 @@ async function loadModels(sayFn){
  const say=sayFn||(m=>$('lv-src').textContent=m);
  if(!window.ort){say(tr('Loading the ONNX runtime…','تحميل ONNX runtime…'));await new Promise((ok,no)=>{const s=document.createElement('script');s.src='ort/ort.wasm.min.js';s.onload=ok;s.onerror=()=>no(new Error('runtime script'));document.head.appendChild(s)})}
  ort.env.wasm.wasmPaths=new URL('ort/',location.href).href;ort.env.wasm.numThreads=1;
- const get=async(u,lab)=>{const r=await fetch(u);const n=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;say(`${lab} ${(got/1e6).toFixed(1)}${n?' / '+(n/1e6).toFixed(1):''} MB`)}const j=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));const bin=atob(j.b64),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out};
- YS=await ort.InferenceSession.create(await get('ort/yolo.onnx.json',tr('Loading YOLOv8n','تحميل YOLOv8n')));
+ const get=async(u,lab)=>{const r=await fetch(u);const n=+r.headers.get('content-length')||0;const rd=r.body.getReader();let got=0,parts=[];for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;say(`${lab} ${(got/1e6).toFixed(1)}${n?' / '+(n/1e6).toFixed(1):''} MB`)}const j=JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));if(j.parts){let b64='';for(let i=0;i<j.parts;i++){say(`${lab} part ${i+1} / ${j.parts}`);b64+=(await (await fetch(u.replace(/\.json$/,`.part${i}.json`))).json()).b64}j.b64=b64}const bin=atob(j.b64),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out};
+ let yb;try{yb=await get('ort/yolo_v2.onnx.json',tr('Loading YOLOv8n v2','تحميل YOLOv8n v2'))}catch(_){yb=await get('ort/yolo.onnx.json',tr('Loading YOLOv8n','تحميل YOLOv8n'))}
+ YS=await ort.InferenceSession.create(yb);
  SS=await ort.InferenceSession.create(await get('ort/siren_cnn.onnx.json',tr('Loading siren CNN','تحميل نموذج الصفارة')));
  MEL=await (await fetch('ort/mel.json')).json();HANN=new Float64Array(1024).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/1024));
 }
 async function pickUpload(f){
  const v=$('lv-v');v.pause();lvMode='upload-wait';for(const b of $('lv-clips').querySelectorAll('button[data-c]'))b.classList.remove('on');
- try{await loadModels()}catch(e){$('lv-src').textContent=tr('The models could not load in this browser: ','تعذر تحميل النماذج في هذا المتصفح: ')+e.message;return}
+ try{await loadOmar(m=>$('lv-src').textContent=m)}catch(e){$('lv-src').textContent=tr('The models could not load in this browser: ','تعذر تحميل النماذج في هذا المتصفح: ')+e.message;return}
  lvAudio=null;
  try{const buf=await f.arrayBuffer();const ac=new (window.AudioContext||window.webkitAudioContext)();const dec=await ac.decodeAudioData(buf);ac.close&&ac.close();
   const off=new OfflineAudioContext(1,Math.ceil(dec.duration*22050),22050);const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();lvAudio=(await off.startRendering()).getChannelData(0)}catch(_){lvAudio=null}
@@ -753,8 +759,8 @@ async function lvLive(){
  if(t<lvLastT-0.01)lvReset();
  lvBusy=true;const t0=performance.now();
  try{const [cam,boxes]=await yolo(v,v.videoWidth,v.videoHeight);const ms=performance.now()-t0;lvFps=tr(`camera ${(1000/ms).toFixed(1)} frames/s in your browser`,`الكاميرا ${(1000/ms).toFixed(1)} إطار/ث في متصفحك`);
-  let sir=0;if(lvAudio){const end=Math.floor(t*22050);sir=await sirenScore(lvAudio.subarray(Math.max(0,end-66150),end))}
-  const raw=fuseSmart(cam,sir),alert=lvSm.update(raw),light=lvTL.update(alert,t);
+  let sir=0;if(lvAudio){const end=Math.floor(t*22050);sir=await omarSiren(lvAudio.subarray(Math.max(0,end-66150),end))}
+  const raw=lvRule.update(t,cam,sir),alert=lvSm.update(raw),light=lvTL.update(alert,t);
   lvApply({t,cam,sir,raw,alert,light,state:lvTL.state,boxes:boxes.map(b=>b.map(Number))});lvLastT=t}
  catch(e){$('lv-src').textContent=tr('Model error: ','خطأ في النموذج: ')+e.message}
  lvBusy=false}
@@ -764,10 +770,10 @@ window.__lvtest={loadModels,yolo,sirenScore:a=>sirenScore(Float32Array.from(a)),
 // ---------- check a video: full scan + verdict ----------
 let OS=null,MEL128=null,HANN2=null,CK=null,CKurl=null;
 const ckSay=m=>{$('ck-msg').textContent=m};
-async function loadOmar(){
+async function loadOmar(say){
  if(OS)return;
- await loadModels(ckSay);
- const r=await fetch('ort/omar_siren.onnx.json');const j=await r.json();const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ await loadModels(say||ckSay);
+ let r=await fetch('ort/omar_siren_v2.onnx.json');if(!r.ok)r=await fetch('ort/omar_siren.onnx.json');const j=await r.json();const bin=atob(j.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
  OS=await ort.InferenceSession.create(u8);MEL128=await (await fetch('ort/mel128.json')).json();
  HANN2=new Float64Array(2048).map((_,i)=>.5-.5*Math.cos(2*Math.PI*i/2048));
 }
@@ -792,11 +798,11 @@ async function ckAnalyze(f){
  try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('video'));setTimeout(()=>no(new Error('timeout')),20000)})}
  catch(_){ckSay(tr('This browser cannot open that video. Try an MP4 (H.264) file.','لا يستطيع المتصفح فتح هذا الفيديو. جرّب ملف MP4 (H.264).'));return}
  const dur=v.duration,step=dur<=90?0.2:dur/450,W=v.videoWidth,H=v.videoHeight;
- const sm=new Smoother(),lt=new Light(),steps=[];const t0=performance.now();
+ const sm=new Smoother(),lt=new Light(),rule=new RuleV2(step),steps=[];const t0=performance.now();
  for(let t=0;t<dur-0.01;t+=step){
   await seekTo(v,t);const [cam,boxes,br]=await yolo(v,W,H);
-  let sir=0,sO=0,sE=0;if(audio){const end=Math.floor(t*22050),win=audio.subarray(Math.max(0,end-66150),end);sO=await omarSiren(win);sE=await sirenScore(win);sir=Math.sqrt(sO*sE)}
-  const raw=fuseSmart(cam,sir),alert=sm.update(raw),light=lt.update(alert,t);steps.push({t,cam,sir,sO,sE,br,raw,alert,light,state:lt.state,boxes});
+  let sir=0,sO=0,sE=0;if(audio){const end=Math.floor(t*22050),win=audio.subarray(Math.max(0,end-66150),end);sO=await omarSiren(win);sir=sO}
+  const raw=rule.update(t,cam,sir),alert=sm.update(raw),light=lt.update(alert,t);steps.push({t,cam,sir,sO,sE,br,raw,alert,light,state:lt.state,boxes});
   $('ck-bar').style.width=(100*t/dur).toFixed(1)+'%';ckSay(tr(`Scanning ${t.toFixed(1)} of ${dur.toFixed(1)} s…`,`جارٍ الفحص ${t.toFixed(1)} من ${dur.toFixed(1)} ث…`))}
  CK={steps,dur,step,audio:!!audio,W,H,secs:(performance.now()-t0)/1000,name:f.name};
  $('ck-bar').style.width='100%';$('ck-run').style.display='none';
@@ -807,17 +813,17 @@ function ckRender(){
  const mx=k=>S.reduce((m,s)=>Math.max(m,s[k]),0),ms=mx('sir'),mc=mx('cam');
  const vd=$('ck-verdict');vd.className='verdict '+(yes?'yes':'no');
  let why='';
- if(yes){const bySir=first.sir>=0.8,camSaw=S.some(s=>s.cam>=0.5);
-  why=bySir?tr(`Both siren models heard a siren (${first.sir.toFixed(2)})`,`نموذجا الصفارة سمعا صفارة (${first.sir.toFixed(2)})`):tr(`Sound and camera together passed the threshold (fused ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`,`الصوت والكاميرا معًا تجاوزا الحد (النتيجة المدمجة ${(0.6*first.sir+0.4*first.cam).toFixed(2)})`);
-  why+=camSaw?tr(', and the camera also spotted an emergency vehicle.',' والكاميرا رصدت مركبة طوارئ أيضًا.'):tr('. The camera did not clearly see the vehicle.','. الكاميرا لم ترَ المركبة بوضوح.')}
- else why=tr('Neither the siren nor the camera stayed above the alert thresholds long enough (2 of 3 checks).','لم تبقَ الصفارة ولا الكاميرا فوق حد التنبيه مدة كافية (فحصان من ثلاثة).');
+ if(yes){const seen=first.cam>=0.5&&first.sir>=0.5,camSaw=S.some(s=>s.cam>=0.5);
+  why=seen?tr(`Seen and heard: siren ${first.sir.toFixed(2)} and camera ${first.cam.toFixed(2)} were both at least 0.5`,`يُرى ويُسمع: الصفارة ${first.sir.toFixed(2)} والكاميرا ${first.cam.toFixed(2)} كلاهما 0.5 على الأقل`):tr(`Heard only: the siren stayed at or above 0.8 for 1 s (${first.sir.toFixed(2)})`,`سماع فقط: بقيت الصفارة 0.8 أو أكثر لمدة ثانية (${first.sir.toFixed(2)})`);
+  why+=camSaw?tr(', and the camera spotted an emergency vehicle.',' والكاميرا رصدت مركبة طوارئ.'):tr('. The camera did not see an emergency vehicle.','. الكاميرا لم ترَ مركبة طوارئ.')}
+ else why=tr('No check passed rule v2 (siren ≥ 0.5 with camera ≥ 0.5, or siren ≥ 0.8 for 1 s) in 2 of 3 checks after the first 3 s.','لم يتجاوز أي فحص القاعدة v2 (صفارة ≥ 0.5 مع كاميرا ≥ 0.5، أو صفارة ≥ 0.8 لمدة ثانية) في فحصين من ثلاثة بعد أول 3 ثوانٍ.');
  vd.querySelector('b').textContent=yes?tr('Emergency detected','تم رصد حالة طوارئ'):tr('No emergency detected','لا توجد حالة طوارئ');
  vd.querySelector('p').textContent=yes?tr(`First alert at ${first.t.toFixed(1)} s. `,`أول تنبيه عند ${first.t.toFixed(1)} ث. `)+why:why;
  const alertSecs=al.length*CK.step;
  $('ck-facts').innerHTML=[[yes?first.t.toFixed(1)+' s':'—',tr('first alert','أول تنبيه')],[alertSecs.toFixed(1)+' s',tr('time in alert','مدة التنبيه')],[CK.audio?ms.toFixed(2):tr('no sound','لا صوت'),tr('highest siren score','أعلى نتيجة صفارة')],[mc.toFixed(2),tr('highest camera score','أعلى نتيجة كاميرا')]]
   .map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('');
  const dark=S.filter(s=>s.br<6).length>0.8*S.length;
- $('ck-note').textContent=(dark?tr('Warning: the picture looked black, so this browser may not be able to decode this video (for example an iPhone HEVC .mov). Try converting it to MP4 (H.264). ','تنبيه: الصورة ظهرت سوداء، وقد لا يستطيع هذا المتصفح قراءة الفيديو (مثل ملف ‎.mov‎ بترميز HEVC من الآيفون). جرّب تحويله إلى MP4 (H.264). '):'')+(CK.audio?'':tr('No readable sound track, so only the camera was used. ','لا يوجد صوت مقروء، لذا استُخدمت الكاميرا فقط. '))+tr(`Scanned ${S.length} moments in ${CK.secs.toFixed(0)} s. Siren score = both siren models must agree: Part 1 CNN (Omar) and an ESC-50 model that also knows music and speech (geometric mean). Camera: YOLOv8n (Osama), which misses many Gulf ambulances. Rule: siren ≥ 0.8 or 0.6·siren + 0.4·camera ≥ 0.6, in 2 of the last 3 checks. A course prototype, not for real emergencies.`,`فُحصت ${S.length} لحظة في ${CK.secs.toFixed(0)} ث. نتيجة الصفارة = لازم يتفق نموذجا الصفارة: CNN الجزء الأول (عمر) ونموذج ESC-50 الذي يعرف الموسيقى والكلام (المتوسط الهندسي). الكاميرا: YOLOv8n (أسامة)، ويفوته كثير من سيارات الإسعاف الخليجية. القاعدة: صفارة ≥ 0.8 أو 0.6·صفارة + 0.4·كاميرا ≥ 0.6، في فحصين من آخر ثلاثة. نموذج أولي لمقرر دراسي، لا يُستخدم في طوارئ حقيقية.`);
+ $('ck-note').textContent=(dark?tr('Warning: the picture looked black, so this browser may not be able to decode this video (for example an iPhone HEVC .mov). Try converting it to MP4 (H.264). ','تنبيه: الصورة ظهرت سوداء، وقد لا يستطيع هذا المتصفح قراءة الفيديو (مثل ملف ‎.mov‎ بترميز HEVC من الآيفون). جرّب تحويله إلى MP4 (H.264). '):'')+(CK.audio?'':tr('No readable sound track, so only the camera was used. ','لا يوجد صوت مقروء، لذا استُخدمت الكاميرا فقط. '))+tr(`Scanned ${S.length} moments in ${CK.secs.toFixed(0)} s. Siren: Part 1 CNN v2 (Omar's network, retrained with horns, music and street sounds as not-siren). Camera: YOLOv8n v2 (Osama, retrained with Gulf ambulances and white vans). Rule v2: no decision in the first 3 s; siren ≥ 0.5 and camera ≥ 0.5, or siren ≥ 0.8 for 1 s; 2 of the last 3 checks. A course prototype, not for real emergencies.`,`فُحصت ${S.length} لحظة في ${CK.secs.toFixed(0)} ث. الصفارة: CNN الجزء الأول v2 (شبكة عمر بعد إعادة التدريب مع الأبواق والموسيقى وأصوات الشارع كأمثلة سلبية). الكاميرا: YOLOv8n v2 (أسامة، أُعيد تدريبه بسيارات إسعاف خليجية وشاحنات بيضاء). القاعدة v2: لا قرار في أول 3 ثوانٍ؛ صفارة ≥ 0.5 وكاميرا ≥ 0.5، أو صفارة ≥ 0.8 لمدة ثانية؛ فحصان من آخر ثلاثة. نموذج أولي لمقرر دراسي، لا يُستخدم في طوارئ حقيقية.`);
 }
 function ckAt(t){if(!CK)return null;let b=null;for(const s of CK.steps){if(s.t<=t+1e-6)b=s;else break}return b}
 function ckTimeline(){
