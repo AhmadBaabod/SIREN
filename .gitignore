@@ -5,3 +5,7 @@ __pycache__/
 **/data/raw/
 **/data/processed/*.npy
 **/models/*_quick*
+
+# v2 camera model is stored as .partN files (joined by camera_fusion/detector/camera.py)
+camera_fusion/models/emergency_yolov8n_v2.onnx
+camera_fusion/models/emergency_yolov8n_v2.pt
