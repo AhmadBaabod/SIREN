@@ -4,7 +4,7 @@ import numpy as np, pandas as pd, cv2, streamlit as st
 PART = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # camera_fusion/
 REPO = os.path.dirname(PART)
 sys.path.append(PART)
-from detector.camera import detect_boxes, draw_boxes, fuse, AlertSmoother, TrafficLight, make_alert_event, BEST_RULE
+from detector.camera import detect_boxes, draw_boxes, fuse, FusionV2, AlertSmoother, TrafficLight, make_alert_event, BEST_RULE
 
 
 def load_siren_model():
@@ -25,7 +25,7 @@ SR, STEP, WIN = 22050, 3, 22050 * 3
 
 st.set_page_config(page_title="SIREN · Live alert", layout="wide")
 st.warning("⚠️ Simulated scenario: demo videos, not a live junction camera.")
-rules = ["either", "both", "smart"]
+rules = ["v2", "smart", "either", "both"]      # v2 = rule after Dr. Marir's review (3-s warm-up, longer siren if not seen)
 rule = st.sidebar.selectbox("Fusion rule", rules, index=rules.index(BEST_RULE))
 st.sidebar.caption(f"Siren model: {SIREN_MODEL}")
 video = st.file_uploader("Junction video with sound", type=["mp4", "mov", "avi"])
@@ -53,6 +53,7 @@ def play(path):
     log_box = st.empty()
     cap = cv2.VideoCapture(path); fps = cap.get(cv2.CAP_PROP_FPS) or 25
     sm, tl, events, i, prev = AlertSmoother(), TrafficLight(), [], 0, False
+    v2 = FusionV2()
     try:
         while True:
             ok, frame = cap.read()
@@ -61,7 +62,8 @@ def play(path):
             if i % STEP == 0:
                 t = i / fps; cam, boxes = detect_boxes(frame); end = int(t * SR)
                 siren = score_audio(audio[max(0, end - WIN):end])
-                alert = sm.update(fuse(cam, siren, rule)); light = tl.update(alert, t)
+                raw = v2.update(t, cam, siren) if rule == "v2" else fuse(cam, siren, rule)
+                alert = sm.update(raw); light = tl.update(alert, t)
                 frame_box.image(draw_boxes(frame, boxes)[:, :, ::-1], channels="RGB")
                 cam_bar.progress(min(cam, 1.0), text=f"Camera {cam:.2f}"); siren_bar.progress(min(siren, 1.0), text=f"Siren {siren:.2f}")
                 alert_box.error(f"🚑 EMERGENCY VEHICLE ALERT at {t:.1f} s") if alert else alert_box.success("No emergency")
