@@ -1,0 +1,52 @@
+{
+ "n": 2000,
+ "sirens": 40,
+ "v1": {
+  "n": 2000,
+  "sirens": 40,
+  "accuracy": 0.467,
+  "precision": 0.035,
+  "recall": 0.975,
+  "F1": 0.068,
+  "roc_auc": 0.843,
+  "flagged": {
+   "siren": 0.975,
+   "car_horn": 0.425,
+   "engine": 0.1,
+   "train": 0.05,
+   "church_bells": 0.9,
+   "dog": 0.9,
+   "crying_baby": 0.975,
+   "rooster": 1.0,
+   "airplane": 0.0,
+   "helicopter": 0.0,
+   "vacuum_cleaner": 0.325,
+   "chainsaw": 0.175,
+   "hand_saw": 0.8
+  }
+ },
+ "v2": {
+  "n": 2000,
+  "sirens": 40,
+  "accuracy": 0.976,
+  "precision": 0.431,
+  "recall": 0.7,
+  "F1": 0.533,
+  "roc_auc": 0.903,
+  "flagged": {
+   "siren": 0.7,
+   "car_horn": 0.0,
+   "engine": 0.0,
+   "train": 0.0,
+   "church_bells": 0.025,
+   "dog": 0.0,
+   "crying_baby": 0.0,
+   "rooster": 0.05,
+   "airplane": 0.0,
+   "helicopter": 0.0,
+   "vacuum_cleaner": 0.05,
+   "chainsaw": 0.0,
+   "hand_saw": 0.0
+  }
+ }
+}

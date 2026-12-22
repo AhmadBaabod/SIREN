@@ -1,0 +1,4 @@
+L,caught,recall,recall_95ci,no_amb_clips_with_false_alarm,false_alarms,minutes_without_ambulance,false_alarms_per_min,median_time_to_alert_s,mean_time_to_alert_s
+1.0,6/6,1.0,"(0.61, 1.0)",0/6,0,2.0,0.0,3.6,3.5
+2.0,6/6,1.0,"(0.61, 1.0)",0/6,0,2.0,0.0,4.1,3.83
+3.0,6/6,1.0,"(0.61, 1.0)",0/6,0,2.0,0.0,4.5,4.17

@@ -1,0 +1,11 @@
+,precision,recall,F1,mAP50,false_alarm_images,false_alarm_rate
+v1 · Roboflow v4 test,0.966,0.816,0.885,0.889,,
+"v1 · Bahrain test, fair",0.585,0.292,0.389,0.338,,
+"v1 · Bahrain test, strict (ambulance)",0.288,0.281,0.285,0.196,,
+v1 · white vans (Open Images test),,,,,1/63,0.016
+v1 · look-alikes (v1 held-out),,,,,2/194,0.01
+v2 · Roboflow v4 test,0.989,0.86,0.92,0.92,,
+"v2 · Bahrain test, fair",0.984,0.951,0.967,0.976,,
+"v2 · Bahrain test, strict (ambulance)",0.495,0.931,0.646,0.578,,
+v2 · white vans (Open Images test),,,,,0/63,0.0
+v2 · look-alikes (v1 held-out),,,,,4/194,0.021

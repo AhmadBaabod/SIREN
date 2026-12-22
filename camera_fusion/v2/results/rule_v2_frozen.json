@@ -1,0 +1,12 @@
+{
+ "rule": "fusion_v2",
+ "warmup_s": 3.0,
+ "seen_and_heard": "siren>=0.5 and camera>=0.5",
+ "heard_only_siren": 0.8,
+ "heard_only_seconds": 1.0,
+ "smoother": "2 of last 3 checks",
+ "check_every_s": 0.2,
+ "camera_onnx_sha": "777b70f72e55946e",
+ "siren_pt_sha": "b24f1fe763985418",
+ "frozen_at": "2026-12-22 16:11:27"
+}

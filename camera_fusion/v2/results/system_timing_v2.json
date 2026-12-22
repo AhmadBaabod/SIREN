@@ -1,0 +1,60 @@
+{
+ "models": {
+  "camera": "emergency_yolov8n_v2.onnx",
+  "siren": "siren_cnn_v2.pt"
+ },
+ "checks_per_run": 300,
+ "runs": [
+  {
+   "camera_ms": {
+    "median": 43.1,
+    "p95": 47.0
+   },
+   "siren_ms": {
+    "median": 11.1,
+    "p95": 12.3
+   },
+   "full_check_ms": {
+    "median": 53.4,
+    "p95": 58.8
+   },
+   "full_checks_per_s": 18.7
+  },
+  {
+   "camera_ms": {
+    "median": 50.3,
+    "p95": 54.4
+   },
+   "siren_ms": {
+    "median": 11.4,
+    "p95": 12.5
+   },
+   "full_check_ms": {
+    "median": 61.7,
+    "p95": 66.3
+   },
+   "full_checks_per_s": 16.2
+  },
+  {
+   "camera_ms": {
+    "median": 42.8,
+    "p95": 47.7
+   },
+   "siren_ms": {
+    "median": 11.0,
+    "p95": 12.8
+   },
+   "full_check_ms": {
+    "median": 53.9,
+    "p95": 59.5
+   },
+   "full_checks_per_s": 18.6
+  }
+ ],
+ "cpu_cores": 2,
+ "cpu": "Intel Xeon Processor @ 2.10GHz (2 cores)",
+ "full_check_median_ms_range": [
+  53.4,
+  61.7
+ ]
+}

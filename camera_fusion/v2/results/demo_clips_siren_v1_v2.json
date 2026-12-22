@@ -1,0 +1,50 @@
+{
+ "1_seen_and_heard": {
+  "siren_cnn.pt": {
+   "max": 0.997,
+   "median": 0.949,
+   "share_ge_0_5": 0.817
+  },
+  "siren_cnn_v2.pt": {
+   "max": 0.267,
+   "median": 0.037,
+   "share_ge_0_5": 0.0
+  }
+ },
+ "2_heard_hidden": {
+  "siren_cnn.pt": {
+   "max": 0.993,
+   "median": 0.951,
+   "share_ge_0_5": 0.733
+  },
+  "siren_cnn_v2.pt": {
+   "max": 0.257,
+   "median": 0.035,
+   "share_ge_0_5": 0.0
+  }
+ },
+ "3_normal_traffic": {
+  "siren_cnn.pt": {
+   "max": 0.539,
+   "median": 0.067,
+   "share_ge_0_5": 0.083
+  },
+  "siren_cnn_v2.pt": {
+   "max": 0.142,
+   "median": 0.016,
+   "share_ge_0_5": 0.0
+  }
+ },
+ "4_white_van": {
+  "siren_cnn.pt": {
+   "max": 0.539,
+   "median": 0.067,
+   "share_ge_0_5": 0.083
+  },
+  "siren_cnn_v2.pt": {
+   "max": 0.142,
+   "median": 0.016,
+   "share_ge_0_5": 0.0
+  }
+ }
+}

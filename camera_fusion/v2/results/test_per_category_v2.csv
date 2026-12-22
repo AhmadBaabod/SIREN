@@ -1,0 +1,10 @@
+category,camera_only,fusion_v2,old_smart,siren_only
+A1_seen_and_heard,6/6 caught,6/6 caught,6/6 caught,6/6 caught
+A2_seen_heard_plus_horn_music,4/4 caught,3/4 caught,3/4 caught,3/4 caught
+A3_hidden_heard_only,0/5 caught,3/5 caught,4/5 caught,4/5 caught
+A4_seen_faint_siren,5/5 caught,5/5 caught,5/5 caught,5/5 caught
+N1_normal_traffic,0 false alarms,2 false alarms,2 false alarms,2 false alarms
+N2_white_van,0 false alarms,2 false alarms,2 false alarms,2 false alarms
+N3_car_horns,0 false alarms,0 false alarms,0 false alarms,0 false alarms
+N4_music_children_dogs,0 false alarms,0 false alarms,0 false alarms,0 false alarms
+N5_white_van_plus_horn,0 false alarms,1 false alarms,1 false alarms,1 false alarms

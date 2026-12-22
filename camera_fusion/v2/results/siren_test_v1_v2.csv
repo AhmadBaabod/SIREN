@@ -1,0 +1,7 @@
+,n,sirens,accuracy,precision,recall,F1,roc_auc
+v1 · UrbanSound8K fold 10 (all),837.0,83.0,0.583,0.154,0.711,0.253,0.722
+v1 · siren dataset test part,276.0,134.0,0.967,0.956,0.978,0.967,0.99
+v1 · both together,1113.0,217.0,0.678,0.365,0.876,0.515,0.866
+v2 · UrbanSound8K fold 10 (all),837.0,83.0,0.925,0.598,0.735,0.659,0.95
+v2 · siren dataset test part,276.0,134.0,0.946,0.934,0.955,0.945,0.987
+v2 · both together,1113.0,217.0,0.93,0.791,0.871,0.829,0.974

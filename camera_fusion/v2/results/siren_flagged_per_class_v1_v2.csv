@@ -1,0 +1,13 @@
+share flagged as siren (threshold 0.5),v1,v2
+SirenDS:road noise,0.042,0.063
+SirenDS:siren,0.978,0.955
+UrbanSound8K:air_conditioner,0.09,0.0
+UrbanSound8K:car_horn,0.758,0.0
+UrbanSound8K:children_playing,0.64,0.03
+UrbanSound8K:dog_bark,0.83,0.01
+UrbanSound8K:drilling,0.19,0.03
+UrbanSound8K:engine_idling,0.172,0.333
+UrbanSound8K:gun_shot,0.156,0.0
+UrbanSound8K:jackhammer,0.281,0.0
+UrbanSound8K:siren,0.711,0.735
+UrbanSound8K:street_music,0.77,0.03
