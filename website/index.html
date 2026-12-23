@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SIREN project</title>
+<title>SIREN · Smart Intersection Response &amp; Emergency Navigation</title>
 <meta name="claude:search" content="SIREN website: a student deep learning project for emergency vehicles, with a video checker that scans an uploaded clip with both models and says whether it shows an emergency, a live intersection console that plays junction videos with detection boxes, siren score, fused alert, simulated traffic light and event log, a working route planner on a map of 207 Los Angeles road sensors and a traffic forecast explorer driven by real MTGNN predictions on recorded data. Pick two sensors and a time to compare the forecast route with a baseline route, or click a sensor to see its forecast against what was recorded. Also shows team, results and a narrated demo video, in a modern burgundy style.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=Inter:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
@@ -69,7 +69,7 @@ nav .gh{flex:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,2
 <h1 data-t="h.h1">SIREN hears and sees emergency vehicles, clears their light and plans their route</h1>
 <p data-t="h.p">A siren model and a camera model spot ambulances, police cars and fire trucks at an intersection. A traffic forecast and a route advisor pick a way around jams before they form.</p>
 <div class="cta"><a href="#live" data-t="h.c1">Open the live console</a><a href="#check" data-t="h.c4">Check a video</a><a href="#route" data-t="h.c2">Route planner</a><a href="#demo" data-t="h.c3">Watch the demo</a></div>
-<p class="course" data-t="h.course">CS4085 Deep Learning · Effat University · Dr. Naila Marir</p>
+<p class="course" data-t="h.course">SIREN: Smart Intersection Response &amp; Emergency Navigation · CS4085 Deep Learning · Effat University · Dr. Naila Marir</p>
 </div>
 <svg viewBox="0 0 640 420" role="img" aria-label="Illustration: an ambulance with its siren on approaches an intersection where a camera watches, a microphone listens and the traffic light has turned green">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8456a"/><stop offset="1" stop-color="#5e1529"/></linearGradient><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset="1" stop-color="#22262c"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe7ff"/><stop offset="1" stop-color="#7fa6cc"/></linearGradient></defs>
@@ -184,7 +184,7 @@ nav .gh{flex:none;font-size:14px;font-weight:600;border:1px solid rgba(255,255,2
 @media(max-width:900px){.console,.lower{grid-template-columns:minmax(0,1fr)}.ctrl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 <section class="view band" id="v-live"><div class="wrap">
-<h2 data-t="lv.h">Smart Intersection Brain: live console</h2>
+<h2 data-t="lv.h">SIREN live console</h2>
 <p class="lede" data-t="lv.p">Play a junction video with sound. The camera model draws boxes, the siren model scores the audio, and the fusion rule raises an alert with a time stamp. When the alert fires, the light switches to priority and the route advisor plans the fastest route on the forecast.</p>
 <p class="sim" data-t="lv.sim">Simulated scenario: the demo clips are still pictures with mixed sound, and the traffic data comes from Los Angeles sensors (2012). The ambulance is placed at a chosen METR-LA sensor. This is not a live junction or a real traffic light.</p>
 <div class="console">
@@ -599,11 +599,11 @@ const AR={
 'h.h1':'SIREN يسمع ويرى مركبات الطوارئ، ويفتح لها الإشارة، ويخطط مسارها',
 'h.p':'نموذج للصوت ونموذج للكاميرا يكتشفان سيارات الإسعاف والشرطة والإطفاء عند التقاطع. ثم يتنبأ نموذج حركة المرور بالسرعات، ويختار مستشار المسار طريقًا يتجنب الازدحام قبل أن يحدث.',
 'h.c1':'افتح لوحة التحكم المباشرة','h.c2':'مخطط المسار','h.c3':'شاهد العرض',
-'h.course':'CS4085 التعلم العميق · جامعة عفت · د. نائلة مارير',
+'h.course':'SIREN: Smart Intersection Response &amp; Emergency Navigation · CS4085 التعلم العميق · جامعة عفت · د. نائلة مارير',
 'h.truth':'<b>نطاق صادق:</b> SIREN عرض توضيحي لمقرر دراسي. بيانات المرور مسجلة (طرق لوس أنجلوس السريعة، 2012)، ومخطط المسار يعمل بين حساسات الطريق وليس على شوارع GPS، والإشارة الضوئية محاكاة. لا شيء هنا خدمة مرور حية.',
 'h.st':'أربعة أجزاء ومهمتان: فتح الإشارة ثم اختيار الطريق','h.sl':'يعمل الجزءان الأولان عند تقاطع واحد، ويعمل الجزءان الأخيران على مستوى المدينة، ويمكنك تجربتها كلها في هذا الموقع.',
 's1.h':'السمع','s1.p':'شبكة CNN على مخطط mel الطيفي تستمع للصفارات قبل أن تظهر المركبة.','s2.h':'الرؤية والقرار','s2.p':'يجد YOLOv8n المركبة، وتدمج قاعدة الدمج النتيجتين في تنبيه واحد وتبقي الإشارة خضراء.','s3.h':'التنبؤ','s3.p':'يتنبأ MTGNN بالسرعات عند 207 حساسات من 5 إلى 60 دقيقة مقدمًا.','s4.h':'المسار','s4.p':'يجد مستشار المسار أسرع طريق حسب التنبؤ ويقارنه بطريق مبني على السرعات الحالية.','s.go':'جرّبه',
-'lv.h':'عقل التقاطع الذكي: لوحة التحكم المباشرة','lv.p':'شغّل فيديو التقاطع مع الصوت. يرسم نموذج الكاميرا المربعات، ويقيّم نموذج الصفارة الصوت، وتطلق قاعدة الدمج تنبيهًا مع الوقت. عند التنبيه تتحول الإشارة إلى الأولوية ويخطط مستشار المسار أسرع طريق حسب التنبؤ.',
+'lv.h':'SIREN: لوحة التحكم المباشرة','lv.p':'شغّل فيديو التقاطع مع الصوت. يرسم نموذج الكاميرا المربعات، ويقيّم نموذج الصفارة الصوت، وتطلق قاعدة الدمج تنبيهًا مع الوقت. عند التنبيه تتحول الإشارة إلى الأولوية ويخطط مستشار المسار أسرع طريق حسب التنبؤ.',
 'lv.sim':'سيناريو محاكاة: مقاطع العرض صور ثابتة مع صوت ممزوج، وبيانات المرور من حساسات لوس أنجلوس (2012). توضع سيارة الإسعاف عند حساس مختار من METR-LA. هذا ليس تقاطعًا حيًا ولا إشارة ضوئية حقيقية.',
 'lv.none':'لا توجد حالة طوارئ','lv.cam':'الكاميرا (YOLOv8n)','lv.sir':'الصفارة (CNN صوتي)','lv.fus':'الصفارة ثابتة ≥ 0.8 (سماع فقط)','lv.rule':'القاعدة v2: لا قرار في أول 3 ثوانٍ؛ تنبيه عندما تكون الصفارة ≥ 0.5 والكاميرا ≥ 0.5، أو عندما تبقى الصفارة ≥ 0.8 لمدة ثانية؛ لا تنبيه من الكاميرا وحدها؛ فحصان من آخر ثلاثة.',
 'lv.amb':'سيارة الإسعاف عند الحساس','lv.dst':'حساس الوجهة','lv.win':'وقت بيانات المرور المسجلة','lv.ahead':'التنبؤ مقدمًا','lv.log':'سجل الأحداث','lv.copy':'نسخ السجل',
