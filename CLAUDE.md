@@ -1,4 +1,4 @@
-# SIREN — Smart Intersection Brain (CS4085 Deep Learning)
+# SIREN — Smart Intersection Response & Emergency Navigation (CS4085 Deep Learning)
 
 Course project for Dr. Naila Marir, Effat College of Engineering. A smart intersection that
 (1) detects an approaching ambulance from camera images and siren audio, and

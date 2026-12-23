@@ -1,4 +1,4 @@
-# SIREN · Smart Intersection Brain
+# SIREN · Smart Intersection Response & Emergency Navigation
 
 **Smart Intersection Response & Emergency Navigation**: the CS4085 Deep Learning course project (Dr. Naila Marir,
 Effat College of Engineering). A smart intersection that **hears and sees** an approaching emergency vehicle, gives it a
